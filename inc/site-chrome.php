@@ -135,7 +135,7 @@ function offlineops_chrome_menu( string $location ): void {
 	echo '</nav>';
 }
 
-/** Only official endpoints can be embedded; never accept arbitrary embed HTML. */
+/** Validate URLs from the old eNAMAD fields before building their embed. */
 function offlineops_enamad_url( $value ): string {
 	if ( ! is_string( $value ) ) {
 		return '';
@@ -149,32 +149,24 @@ function offlineops_enamad_url( $value ): string {
 	return $url;
 }
 
-function offlineops_render_enamad(): void {
-	if ( ! offlineops_option( 'enamad_enabled' ) ) {
-		return;
+function offlineops_enamad_html(): string {
+	$html = offlineops_option_raw( 'enamad_html' );
+	if ( false !== $html ) {
+		return (string) $html;
 	}
+
+	// Keep an existing badge until the new field is saved or cleared.
 	$link = offlineops_enamad_url( offlineops_option( 'enamad_link' ) );
-	if ( ! $link ) {
-		return;
-	}
-	if ( wp_is_serving_rest_request() ) {
-		echo '<p>' . esc_html__( 'eNAMAD', 'offlineops' ) . '</p>';
-		return;
+	if ( ! offlineops_option( 'enamad_enabled' ) || ! $link ) {
+		return '';
 	}
 
 	$script = offlineops_enamad_url( offlineops_option( 'enamad_script' ) );
-	if ( $script ) {
-		wp_enqueue_script( 'offlineops-enamad', $script, array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) );
-	}
 	$image = offlineops_enamad_url( offlineops_option( 'enamad_image' ) );
 	$label = __( 'نماد اعتماد الکترونیکی', 'offlineops' );
-	printf( '<a class="oo-enamad" href="%s" target="_blank" rel="noopener noreferrer">', esc_url( $link ) );
-	if ( $image ) {
-		printf( '<img src="%s" alt="%s" width="100" height="100" loading="lazy" decoding="async">', esc_url( $image ), esc_attr( $label ) );
-	} else {
-		echo esc_html( $label );
-	}
-	echo '</a>';
+	$badge = $image ? sprintf( '<img src="%s" alt="%s" width="100" height="100" loading="lazy" decoding="async">', esc_url( $image ), esc_attr( $label ) ) : esc_html( $label );
+	return sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $link ), $badge )
+		. ( $script ? sprintf( "\n<script src=\"%s\" defer></script>", esc_url( $script ) ) : '' );
 }
 
 function offlineops_render_header(): string {
@@ -261,6 +253,7 @@ function offlineops_render_footer(): string {
 	$phone = (string) offlineops_option( 'phone' );
 	$email = (string) offlineops_option( 'email' );
 	$address = (string) offlineops_option( 'address' );
+	$enamad = offlineops_enamad_html();
 	$tel = preg_replace( '/[^0-9+]/', '', strtr( $phone, array_combine( preg_split( '//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY ), str_split( '01234567890123456789' ) ) ) );
 	/* translators: %s: site name. */
 	$copy = offlineops_option( 'copyright' ) ?: sprintf( __( 'تمامی حقوق برای %s محفوظ است.', 'offlineops' ), $name );
@@ -301,9 +294,16 @@ function offlineops_render_footer(): string {
 							<?php endforeach; ?>
 						</ul>
 					<?php endif; ?>
-					<?php offlineops_render_enamad(); ?>
 				</div>
 			</div>
+			<?php if ( '' !== trim( $enamad ) ) : ?>
+				<div class="oo-enamad">
+					<h3><?php esc_html_e( 'نماد اعتماد الکترونیکی', 'offlineops' ); ?></h3>
+					<?php if ( ! wp_is_serving_rest_request() ) : ?>
+						<?php echo $enamad; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Saved by a user with unfiltered_html. ?>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 			<p class="oo-footer__copy"><?php echo esc_html( $copy ); ?></p>
 		</div>
 	</footer>

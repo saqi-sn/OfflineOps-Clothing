@@ -70,13 +70,33 @@ function offlineops_fields(): array {
 			'tab'    => 'home',
 			'title'  => __( 'اسلایدر صفحه اصلی', 'offlineops' ),
 			'desc'   => __( 'Up to four slides. Leave a slide\'s image empty to skip it. Fixed slots rather than an add/remove repeater: fewer moving parts, and nothing for a client to break.', 'offlineops' ),
-			'fields' => offlineops_slide_fields(),
+			'fields' => array(
+				'slider_layout' => array( 'type' => 'select', 'label' => __( 'Slider layout', 'offlineops' ), 'default' => 'boxed', 'choices' => array(
+					'boxed' => __( 'Boxed', 'offlineops' ),
+					'full'  => __( 'Full width', 'offlineops' ),
+				) ),
+				'slider_height' => array( 'type' => 'number', 'label' => __( 'Desktop slide height (px)', 'offlineops' ), 'default' => '', 'min' => 100, 'max' => 1200, 'desc' => __( 'Leave blank for the default responsive height.', 'offlineops' ) ),
+				'slider_mobile_height' => array( 'type' => 'number', 'label' => __( 'Mobile slide height (px)', 'offlineops' ), 'default' => '', 'min' => 100, 'max' => 1200, 'desc' => __( 'Leave blank to fit the image on screens up to 600px wide.', 'offlineops' ) ),
+			) + offlineops_slide_fields(),
 		),
 		'home_rows' => array(
 			'tab'    => 'home',
 			'title'  => __( 'ردیف‌های محصولات صفحه اصلی', 'offlineops' ),
 			'desc'   => __( 'هفت ردیف، هر کدام یک دسته‌بندی. ردیف «تخفیف‌های ویژه» خودکار است و جزو این هفت‌تا نیست. هر ردیف حداکثر ۱۲ محصول نشان می‌دهد.', 'offlineops' ),
-			'fields' => offlineops_home_row_fields(),
+			'fields' => array(
+				'home_sale_on' => array( 'type' => 'checkbox', 'label' => __( 'Show the homepage sale row', 'offlineops' ), 'default' => 1 ),
+			) + offlineops_home_row_fields(),
+		),
+		'home_about' => array(
+			'tab'    => 'home',
+			'title'  => __( 'درباره ما در صفحه اصلی', 'offlineops' ),
+			'fields' => array(
+				'home_about_title' => array( 'type' => 'text', 'label' => __( 'عنوان', 'offlineops' ), 'default' => '' ),
+				'home_about_text'  => array( 'type' => 'textarea', 'label' => __( 'توضیح', 'offlineops' ), 'default' => '' ),
+				'home_about_cta'   => array( 'type' => 'text', 'label' => __( 'متن دکمه', 'offlineops' ), 'default' => '' ),
+				'home_about_url'   => array( 'type' => 'url', 'label' => __( 'لینک دکمه', 'offlineops' ), 'default' => '' ),
+				'home_about_image' => array( 'type' => 'media', 'label' => __( 'تصویر', 'offlineops' ), 'default' => 0 ),
+			),
 		),
 		'features' => array(
 			'tab'    => 'home',
@@ -164,12 +184,9 @@ function offlineops_fields(): array {
 		'enamad' => array(
 			'tab'    => 'general',
 			'title'  => __( 'eNAMAD', 'offlineops' ),
-			'desc'   => __( 'Enter the HTTPS verification and badge URLs issued by eNAMAD, not the embed HTML. Supply a script URL only if required by your official integration; it loads deferred.', 'offlineops' ),
+			'desc'   => __( 'Paste the eNAMAD embed HTML. Leave it blank to hide the footer row.', 'offlineops' ),
 			'fields' => array(
-				'enamad_enabled' => array( 'type' => 'checkbox', 'label' => __( 'Show eNAMAD in footer', 'offlineops' ), 'default' => 0 ),
-				'enamad_link'    => array( 'type' => 'enamad_url', 'label' => __( 'Verification URL', 'offlineops' ), 'default' => '' ),
-				'enamad_image'   => array( 'type' => 'enamad_url', 'label' => __( 'Badge image URL (optional)', 'offlineops' ), 'default' => '' ),
-				'enamad_script'  => array( 'type' => 'enamad_url', 'label' => __( 'Official script URL (optional)', 'offlineops' ), 'default' => '' ),
+				'enamad_html' => array( 'type' => 'html', 'label' => __( 'eNAMAD HTML', 'offlineops' ), 'default' => false ),
 			),
 		),
 		'about_page' => array(
@@ -423,7 +440,7 @@ function offlineops_product_cat_choices(): array {
 /**
  * The seven home-page category rows, keyed by slot and skipping unset slots.
  *
- * The on-sale row is not one of these — it is automatic and always first.
+ * The automatic sale row is managed separately.
  */
 function offlineops_home_rows(): array {
 	$rows = array();
@@ -466,16 +483,29 @@ function offlineops_home_row_fields(): array {
 	return $out;
 }
 
-/**
- * Slide fields, generated so four slots stay identical and adding a fifth is
- * a one-character change.
- */
+function offlineops_slide_positions(): array {
+	return array(
+		'center'       => __( 'Center', 'offlineops' ),
+		'top'          => __( 'Top', 'offlineops' ),
+		'bottom'       => __( 'Bottom', 'offlineops' ),
+		'left'         => __( 'Left', 'offlineops' ),
+		'right'        => __( 'Right', 'offlineops' ),
+		'top left'     => __( 'Top left', 'offlineops' ),
+		'top right'    => __( 'Top right', 'offlineops' ),
+		'bottom left'  => __( 'Bottom left', 'offlineops' ),
+		'bottom right' => __( 'Bottom right', 'offlineops' ),
+	);
+}
+
+/** Use the same fields for each of the four slide slots. */
 function offlineops_slide_fields(): array {
 	$out = array();
+	$positions = offlineops_slide_positions();
 	for ( $i = 1; $i <= 4; $i++ ) {
 		/* translators: %d: slide number. */
 		$n = sprintf( __( 'اسلاید %d', 'offlineops' ), $i );
 		$out[ "slide{$i}_image" ] = array( 'type' => 'media',    'label' => $n . ' — ' . __( 'تصویر', 'offlineops' ),      'default' => 0 );
+		$out[ "slide{$i}_position" ] = array( 'type' => 'select', 'label' => $n . ' — ' . __( 'Image position', 'offlineops' ), 'default' => 'center', 'choices' => $positions );
 		$out[ "slide{$i}_title" ] = array( 'type' => 'text',     'label' => $n . ' — ' . __( 'عنوان', 'offlineops' ),      'default' => '' );
 		$out[ "slide{$i}_text" ]  = array( 'type' => 'textarea', 'label' => $n . ' — ' . __( 'توضیح', 'offlineops' ),      'default' => '' );
 		$out[ "slide{$i}_cta" ]   = array( 'type' => 'text',     'label' => $n . ' — ' . __( 'متن دکمه', 'offlineops' ),   'default' => '' );
@@ -489,6 +519,7 @@ function offlineops_slide_fields(): array {
  */
 function offlineops_slides(): array {
 	$slides = array();
+	$positions = offlineops_slide_positions();
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$img   = absint( offlineops_option( "slide{$i}_image" ) );
 		$title = trim( (string) offlineops_option( "slide{$i}_title" ) );
@@ -496,8 +527,10 @@ function offlineops_slides(): array {
 		if ( ! $img && '' === $title ) {
 			continue;
 		}
+		$position = (string) offlineops_option( "slide{$i}_position" );
 		$slides[] = array(
 			'image' => $img,
+			'position' => isset( $positions[ $position ] ) ? $position : 'center',
 			'title' => $title,
 			'text'  => trim( (string) offlineops_option( "slide{$i}_text" ) ),
 			'cta'   => trim( (string) offlineops_option( "slide{$i}_cta" ) ),
@@ -669,8 +702,8 @@ function offlineops_sanitize( $input ): array {
 		switch ( $def['type'] ) {
 			case 'checkbox':
 				$clean[ $slug ] = empty( $raw ) ? 0 : 1;
-				// Partial programmatic writes must not turn off the default-on slider.
-				if ( 'category_slider_on' === $slug && '' === $scope && ! array_key_exists( $slug, $input ) ) {
+					// Partial programmatic writes must preserve the default-on rows.
+				if ( in_array( $slug, array( 'category_slider_on', 'home_sale_on' ), true ) && '' === $scope && ! array_key_exists( $slug, $input ) ) {
 					$clean[ $slug ] = $stored[ $slug ] ?? $def['default'];
 				}
 				break;
@@ -689,7 +722,7 @@ function offlineops_sanitize( $input ): array {
 				// Only ever store a key the field actually offers, so a
 				// tampered POST cannot put an arbitrary string in the option.
 				$choices        = offlineops_field_choices( $def );
-				$clean[ $slug ] = isset( $choices[ $raw ] ) ? (string) $raw : $def['default'];
+				$clean[ $slug ] = is_scalar( $raw ) && isset( $choices[ (string) $raw ] ) ? (string) $raw : $def['default'];
 				break;
 			case 'number':
 				$clean[ $slug ] = offlineops_setting_number( $raw, $def['min'], $def['max'] );
@@ -701,15 +734,9 @@ function offlineops_sanitize( $input ): array {
 			case 'url':
 				$clean[ $slug ] = esc_url_raw( trim( $raw ) );
 				break;
-			case 'enamad_url':
-				$clean[ $slug ] = offlineops_enamad_url( $raw );
-				if ( is_string( $raw ) && '' !== trim( $raw ) && '' === $clean[ $slug ] ) {
-					$clean[ $slug ] = $stored[ $slug ] ?? '';
-					add_settings_error( OFFLINEOPS_OPTION, 'offlineops_' . $slug, sprintf(
-						/* translators: %s: settings field label. */
-						__( '%s must be an HTTPS URL on an official eNAMAD host.', 'offlineops' ),
-						$def['label']
-					) );
+			case 'html':
+				if ( isset( $input[ $slug ] ) && is_string( $raw ) && current_user_can( 'unfiltered_html' ) ) {
+					$clean[ $slug ] = $raw;
 				}
 				break;
 			case 'embed':
@@ -854,6 +881,19 @@ function offlineops_render_field( array $args ): void {
 			) . '</p>';
 			break;
 
+		case 'html':
+			if ( ! current_user_can( 'unfiltered_html' ) ) {
+				echo esc_html__( 'Your account does not have permission to edit unfiltered HTML.', 'offlineops' );
+				break;
+			}
+			printf(
+				'<textarea id="%s" name="%s" rows="4" class="large-text code" dir="ltr">%s</textarea>',
+				esc_attr( $id ),
+				esc_attr( $name ),
+				esc_textarea( offlineops_enamad_html() )
+			);
+			break;
+
 		case 'select':
 			printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
 			foreach ( offlineops_field_choices( $def ) as $key => $label ) {
@@ -914,7 +954,7 @@ function offlineops_render_field( array $args ): void {
 		default:
 			printf(
 				'<input type="%s" id="%s" name="%s" value="%s" class="regular-text">',
-				esc_attr( in_array( $def['type'], array( 'url', 'enamad_url' ), true ) ? 'url' : ( 'email' === $def['type'] ? 'email' : 'text' ) ),
+				esc_attr( 'url' === $def['type'] ? 'url' : ( 'email' === $def['type'] ? 'email' : 'text' ) ),
 				esc_attr( $id ),
 				esc_attr( $name ),
 				esc_attr( $value )

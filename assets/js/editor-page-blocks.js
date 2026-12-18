@@ -33,6 +33,8 @@
 		{ name: 'offlineops/category-tiles',       title: 'کاشی‌های دسته‌بندی', icon: 'grid-view', align: 'wide', tab: 'home', attrs: { limit: { type: 'number', default: 6 } } },
 		{ name: 'offlineops/features',             title: 'نوار مزیت‌ها', icon: 'awards', align: 'wide', tab: 'home' },
 		{ name: 'offlineops/home-product-rows',    title: 'ردیف‌های محصولات صفحه اصلی', icon: 'screenoptions', align: 'full', tab: 'home', attrs: { slot: { type: 'integer' } } },
+		{ name: 'offlineops/home-sale',            title: 'تخفیف‌های ویژه', icon: 'tag', align: 'full', tab: 'home' },
+		{ name: 'offlineops/home-about',           title: 'درباره ما در صفحه اصلی', icon: 'book', align: 'wide', alignOptions: [ 'wide' ], tab: 'home' },
 		{ name: 'offlineops/home-features',        title: 'بخش مزیت‌ها', icon: 'awards', align: 'full', tab: 'home' }
 	];
 

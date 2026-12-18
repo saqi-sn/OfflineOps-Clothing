@@ -74,6 +74,28 @@ function offlineops_register_blocks(): void {
 		'render_callback' => 'offlineops_render_home_product_rows',
 	) + $editor );
 
+	register_block_type( 'offlineops/home-sale', array(
+		'api_version'     => 3,
+		'title'           => __( 'تخفیف‌های ویژه', 'offlineops' ),
+		'category'        => 'offlineops-sections',
+		'icon'            => 'tag',
+		'supports'        => array( 'html' => false, 'align' => array( 'full' ) ),
+		'attributes'      => array( 'align' => array( 'type' => 'string', 'default' => 'full' ) ),
+		'render_callback' => static function (): string {
+			return offlineops_option( 'home_sale_on' ) ? render_block_core_pattern( array( 'slug' => 'offlineops/section-on-sale' ) ) : '';
+		},
+	) + $editor );
+
+	register_block_type( 'offlineops/home-about', array(
+		'api_version'     => 3,
+		'title'           => __( 'درباره ما در صفحه اصلی', 'offlineops' ),
+		'category'        => 'offlineops-sections',
+		'icon'            => 'book',
+		'supports'        => array( 'html' => false, 'align' => array( 'wide' ) ),
+		'attributes'      => array( 'align' => array( 'type' => 'string', 'default' => 'wide' ) ),
+		'render_callback' => 'offlineops_render_home_about',
+	) + $editor );
+
 	register_block_type( 'offlineops/home-features', array(
 		'api_version'     => 3,
 		'title'           => __( 'بخش مزیت‌ها', 'offlineops' ),
@@ -112,6 +134,60 @@ function offlineops_register_blocks(): void {
 }
 add_action( 'init', 'offlineops_register_blocks' );
 
+// Existing homepages can have the original sale pattern saved inline or by reference.
+add_filter( 'pre_render_block', static function ( $pre, array $block ) {
+	if ( null !== $pre || ! in_array( $block['blockName'], array( 'core/pattern', 'core/group' ), true ) || ! is_front_page() || offlineops_option( 'home_sale_on' ) ) {
+		return $pre;
+	}
+	if ( 'core/pattern' === $block['blockName'] && 'offlineops/section-on-sale' === ( $block['attrs']['slug'] ?? '' ) ) {
+		return '';
+	}
+	if ( 'core/group' === $block['blockName'] && 'contentOnly' === ( $block['attrs']['templateLock'] ?? '' ) ) {
+		foreach ( $block['innerBlocks'] as $child ) {
+			if ( 'woocommerce/product-collection' === $child['blockName']
+				&& 'woocommerce/product-collection/on-sale' === ( $child['attrs']['collection'] ?? '' )
+				&& in_array( 'oo-row', preg_split( '/\s+/', $child['attrs']['className'] ?? '' ), true ) ) {
+				return '';
+			}
+		}
+	}
+	return $pre;
+}, 10, 2 );
+
+function offlineops_render_home_about(): string {
+	$title = (string) offlineops_option( 'home_about_title' );
+	$text  = offlineops_paragraphs( (string) offlineops_option( 'home_about_text' ) );
+	$label = (string) offlineops_option( 'home_about_cta' );
+	$url   = esc_url( (string) offlineops_option( 'home_about_url' ) );
+	$image = wp_get_attachment_image( (int) offlineops_option( 'home_about_image' ), 'large', false, array(
+		'class'   => 'oo-story__img',
+		'loading' => 'lazy',
+		'sizes'   => '(max-width: 781px) 100vw, (max-width: 1240px) 50vw, 620px',
+	) );
+	$button = $label && $url ? sprintf( '<a class="wp-element-button" href="%s">%s</a>', $url, esc_html( $label ) ) : '';
+	if ( ! ( $title || $text || $image || $button ) ) {
+		return wp_is_serving_rest_request() ? offlineops_block_hint( __( 'محتوای بخش درباره ما را در تنظیمات فروشگاه اضافه کنید.', 'offlineops' ) ) : '';
+	}
+
+	offlineops_page_styles();
+	$split = $image && ( $title || $text || $button );
+	return sprintf(
+		'<section class="oo-home-about alignwide"><div class="%1$s">%2$s%3$s</div></section>',
+		$split ? 'oo-story__split' : '',
+		$title || $text || $button ? '<div class="oo-story__text">' . ( $title ? '<h2>' . esc_html( $title ) . '</h2>' : '' ) . $text . $button . '</div>' : '',
+		$image ? '<figure class="oo-story__media">' . $image . '</figure>' : ''
+	);
+}
+
+// Place the new section on older static homepages without rewriting their content.
+add_filter( 'render_block_core/post-content', static function ( string $html, array $block, WP_Block $instance ): string {
+	$post_id = $instance->context['postId'] ?? 0;
+	if ( is_front_page() && is_page() && (int) $post_id === get_queried_object_id() && ! has_block( 'offlineops/home-about', $post_id ) ) {
+		$html .= offlineops_render_home_about();
+	}
+	return $html;
+}, 10, 3 );
+
 function offlineops_render_home_product_rows( array $attrs ): string {
 	$rows = offlineops_home_rows();
 	if ( isset( $attrs['slot'] ) ) {
@@ -145,6 +221,8 @@ add_filter( 'render_block_woocommerce/product-collection', static function ( str
 function offlineops_render_slider( array $attrs = array() ): string {
 	static $hero_preloaded = false;
 	$slides = offlineops_slides();
+	$full   = 'full' === offlineops_option( 'slider_layout' );
+	$align  = $full ? 'alignfull' : 'alignwide';
 
 	// Only show the empty state to someone who can configure slides.
 	if ( empty( $slides ) && ! current_user_can( OFFLINEOPS_CAP ) ) {
@@ -154,12 +232,22 @@ function offlineops_render_slider( array $attrs = array() ): string {
 	wp_enqueue_style( 'offlineops-slider', OFFLINEOPS_URI . '/assets/css/slider.css', array( 'offlineops-app' ), OFFLINEOPS_VERSION );
 	if ( empty( $slides ) ) {
 		return sprintf(
-			'<div class="oo-slider oo-slider--empty alignwide"><p>%s</p></div>',
+			'<div class="oo-slider oo-slider--empty %1$s"><p>%2$s</p></div>',
+			$align,
 			esc_html__( 'اسلایدی تعریف نشده است. از «تنظیمات فروشگاه» اسلایدها را اضافه کنید.', 'offlineops' )
 		);
 	}
 	$autoplay = ! empty( $attrs['autoplay'] );
 	$multi    = count( $slides ) > 1;
+	$style    = '';
+	$desktop_height = offlineops_setting_number( offlineops_option( 'slider_height' ), 100, 1200 );
+	$mobile_height  = offlineops_setting_number( offlineops_option( 'slider_mobile_height' ), 100, 1200 );
+	if ( '' !== $desktop_height ) {
+		$style .= "--oo-slider-height:{$desktop_height}px;";
+	}
+	if ( '' !== $mobile_height ) {
+		$style .= "--oo-slider-mobile-height:{$mobile_height}px;";
+	}
 
 	_prime_post_caches( array_unique( array_filter( array_column( $slides, 'image' ) ) ), false, true );
 
@@ -178,17 +266,19 @@ function offlineops_render_slider( array $attrs = array() ): string {
 	}
 
 	$wrapper = get_block_wrapper_attributes( array(
-		'class'                 => 'oo-slider' . ( $multi ? '' : ' is-single' ),
+		'class'                 => 'oo-slider' . ( $multi ? '' : ' is-single' ) . ( $mobile_height ? ' oo-slider--mobile-height' : '' ),
+		'style'                 => $style,
 		'data-autoplay'         => $autoplay && $multi ? '1' : '0',
 		'role'                  => $multi ? 'region' : null,
 		'aria-roledescription'  => $multi ? 'carousel' : null,
 		'aria-label'            => $multi ? __( 'بنرهای فروشگاه', 'offlineops' ) : null,
 	) );
-	// Seeded homepages may still have the original full-bleed alignment saved.
+	// Store Settings takes precedence over the alignment saved in old homepages.
 	$tag = new WP_HTML_Tag_Processor( '<div ' . $wrapper . '>' );
 	$tag->next_tag();
 	$tag->remove_class( 'alignfull' );
-	$tag->add_class( 'alignwide' );
+	$tag->remove_class( 'alignwide' );
+	$tag->add_class( $align );
 	$out = $tag->get_updated_html();
 	$out .= '<div class="oo-slider__track">';
 
@@ -213,7 +303,8 @@ function offlineops_render_slider( array $attrs = array() ): string {
 					'loading'       => 0 === $i ? 'eager' : 'lazy',
 					'fetchpriority' => $is_hero ? 'high' : false,
 					// Match the theme's wide layout, gutters and mobile slider inset.
-					'sizes'         => '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
+					'sizes'         => $full ? '100vw' : '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
+					'style'         => 'object-position:' . $slide['position'],
 					'decoding'      => 'async',
 					'alt'           => $slide['title'],
 				)

@@ -24,6 +24,15 @@
 	grid-column: auto;
 }
 
+.oo-product-main .woocommerce-product-gallery__image > a > img,
+.oo-product-main .woocommerce-product-gallery__image--placeholder > img:not(.zoomImg) {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: contain;
+}
+
 .oo-product-main .product_title {
 	font-size: var(--wp--preset--font-size--2xl);
 }
@@ -41,6 +50,10 @@
 .oo-single-related .wc-block-product-template {
 	list-style: none;
 	padding-inline: 0;
+}
+
+.oo-single-related .oo-row .wc-block-product-template > li {
+	flex-basis: min(15rem, 100%);
 }
 
 .oo-gallery-thumbs { overflow: clip; }

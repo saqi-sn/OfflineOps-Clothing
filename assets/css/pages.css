@@ -238,6 +238,11 @@
 	object-fit: cover;
 }
 
+.oo-home-about { padding-block: var(--wp--preset--spacing--70); }
+.oo-home-about .oo-story__split { align-items: center; }
+.oo-home-about h2 { margin-block: 0 var(--wp--preset--spacing--30); }
+.oo-home-about .wp-element-button { display: inline-block; margin-block-start: var(--wp--preset--spacing--40); }
+
 /* ---------- About: the values band ---------- */
 .oo-values {
 	margin-block: var(--wp--preset--spacing--70) 0;

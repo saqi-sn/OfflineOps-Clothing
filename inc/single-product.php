@@ -21,7 +21,8 @@ add_action( 'wp_enqueue_scripts', function (): void {
 		add_action( 'wp_footer', 'woocommerce_photoswipe' );
 	}
 
-	wp_enqueue_style( 'offlineops-single-product', OFFLINEOPS_URI . '/assets/css/single-product.css', array( 'offlineops-app' ), OFFLINEOPS_VERSION );
+	offlineops_enqueue_row_assets();
+	wp_enqueue_style( 'offlineops-single-product', OFFLINEOPS_URI . '/assets/css/single-product.css', array( 'offlineops-product-row' ), OFFLINEOPS_VERSION );
 	wp_enqueue_script( 'offlineops-product-gallery', OFFLINEOPS_URI . '/assets/js/product-gallery.js', array( 'wc-single-product' ), OFFLINEOPS_VERSION, true );
 	wp_localize_script( 'offlineops-product-gallery', 'offlineopsGallery', array(
 		'prev'  => __( 'تصاویر قبلی', 'offlineops' ),

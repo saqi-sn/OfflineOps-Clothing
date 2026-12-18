@@ -914,15 +914,15 @@ function offlineops_seed_home_page(): string {
 	} else {
 		$patterns   = WP_Block_Patterns_Registry::get_instance();
 		$categories = $patterns->get_registered( 'offlineops/section-categories' );
-		$sale       = $patterns->get_registered( 'offlineops/section-on-sale' );
-		if ( ! $categories || ! $sale ) {
+		if ( ! $categories ) {
 			return 'could not load starter homepage sections';
 		}
 		$content = implode( "\n\n", array(
 			'<!-- wp:offlineops/slider {"align":"wide"} /-->',
 			trim( $categories['content'] ),
-			trim( $sale['content'] ),
+			'<!-- wp:offlineops/home-sale {"align":"full"} /-->',
 			'<!-- wp:offlineops/home-product-rows {"align":"full"} /-->',
+			'<!-- wp:offlineops/home-about {"align":"wide"} /-->',
 			'<!-- wp:offlineops/home-features {"align":"full"} /-->',
 		) );
 		$id = wp_insert_post( wp_slash( array(
