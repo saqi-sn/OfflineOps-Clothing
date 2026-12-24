@@ -203,7 +203,7 @@ function offlineops_fields(): array {
 		),
 		'about_page' => array(
 			'tab'    => 'about',
-			'title'  => __( 'محتوای صفحه درباره هیربد', 'offlineops' ),
+			'title'  => __( 'محتوای صفحه درباره ما', 'offlineops' ),
 			'desc'   => __( 'Every word on the about page. Leave a field empty and that part of the page is skipped rather than rendering an empty heading.', 'offlineops' ),
 			'fields' => array(
 				'about_lead'          => array( 'type' => 'textarea', 'label' => __( 'خط اول (چکیده)', 'offlineops' ),        'default' => '' ),
@@ -233,7 +233,7 @@ function offlineops_tabs(): array {
 		'general' => __( 'عمومی', 'offlineops' ),
 		'home'    => __( 'صفحه اصلی', 'offlineops' ),
 		'contact' => __( 'تماس با ما', 'offlineops' ),
-		'about'   => __( 'درباره هیربد', 'offlineops' ),
+		'about'   => __( 'درباره ما', 'offlineops' ),
 	);
 }
 
@@ -315,9 +315,9 @@ function offlineops_feature_icons(): array {
 			'label' => __( 'پرداخت', 'offlineops' ),
 			'path'  => '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 7.5l12-3v3"/><circle cx="16.8" cy="13" r="1.2"/>',
 		),
-		'wood'     => array(
-			'label' => __( 'چوب طبیعی', 'offlineops' ),
-			'path'  => '<path d="M12 21V9"/><path d="M12 12.5c0-3 2.4-5.4 5.4-5.4 0 3-2.4 5.4-5.4 5.4z"/><path d="M12 15c0-3-2.4-5.4-5.4-5.4 0 3 2.4 5.4 5.4 5.4z"/><path d="M12 9c0-2.6 1.3-4.6 3-5.8"/>',
+		'tshirt'   => array(
+			'label' => __( 'کیفیت دوخت', 'offlineops' ),
+			'path'  => '<path d="M8.5 3.5 4 6l1.8 4.2L8.5 9v11.5h7V9l2.7 1.2L20 6l-4.5-2.5"/><path d="M8.5 3.5c0 1.9 1.6 3.4 3.5 3.4s3.5-1.5 3.5-3.4"/>',
 		),
 		'ruler'    => array(
 			'label' => __( 'سفارشی‌سازی', 'offlineops' ),
@@ -474,11 +474,7 @@ function offlineops_home_rows(): array {
  * Seven identical row slots. Same fixed-slot reasoning as the slider.
  */
 function offlineops_home_row_fields(): array {
-	$default_categories = array( 1 => 'sofas', 2 => 'beds' );
-	$legacy_copy = array(
-		1 => array( 'جدیدترین مبل‌ها', 'تازه‌ترین مدل‌های مبلمان نشیمن' ),
-		2 => array( 'جدیدترین تخت‌خواب‌ها', 'تازه‌ترین مدل‌های تخت‌خواب' ),
-	);
+	$default_categories = array( 1 => 'women', 2 => 'men' );
 
 	$out = array();
 	for ( $i = 1; $i <= 7; $i++ ) {
@@ -487,10 +483,6 @@ function offlineops_home_row_fields(): array {
 		$out[ "row{$i}_cat" ]   = array( 'type' => 'select', 'label' => $n . ' — ' . __( 'دسته‌بندی', 'offlineops' ), 'default' => $default_categories[ $i ] ?? 'none', 'choices_cb' => 'offlineops_product_cat_choices' );
 		$out[ "row{$i}_title" ] = array( 'type' => 'text',   'label' => $n . ' — ' . __( 'عنوان', 'offlineops' ),     'default' => '' );
 		$out[ "row{$i}_sub" ]   = array( 'type' => 'text',   'label' => $n . ' — ' . __( 'زیرعنوان', 'offlineops' ),  'default' => '' );
-		if ( isset( $legacy_copy[ $i ] ) ) {
-			$out[ "row{$i}_title" ]['legacy_default'] = $legacy_copy[ $i ][0];
-			$out[ "row{$i}_sub" ]['legacy_default'] = $legacy_copy[ $i ][1];
-		}
 	}
 	return $out;
 }
@@ -607,10 +599,6 @@ function offlineops_option_raw( string $key ) {
 	$saved = get_option( OFFLINEOPS_OPTION, array() );
 	$def   = offlineops_flat_fields()[ $key ] ?? array();
 	if ( is_array( $saved ) && array_key_exists( $key, $saved ) ) {
-		// Older settings saves could persist the demo copy as if it were custom text.
-		if ( isset( $def['legacy_default'] ) && $def['legacy_default'] === $saved[ $key ] ) {
-			return $def['default'];
-		}
 		return $saved[ $key ];
 	}
 	return $def['default'] ?? '';

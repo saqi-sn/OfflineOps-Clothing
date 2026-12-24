@@ -109,14 +109,12 @@ function offlineops_register_blocks(): void {
 	) + $editor );
 
 	// Older saved templates can still reference the original individual rows.
-	foreach ( array( 'hirbod', 'offlineops' ) as $namespace ) {
-		foreach ( array( 'sofas' => 1, 'beds' => 2 ) as $category => $slot ) {
-			register_block_pattern( "$namespace/section-latest-$category", array(
-				'title'    => sprintf( __( 'Product row %d', 'offlineops' ), $slot ),
-				'inserter' => false,
-				'content'  => sprintf( '<!-- wp:offlineops/home-product-rows {"align":"full","slot":%d} /-->', $slot ),
-			) );
-		}
+	foreach ( array( 'women' => 1, 'men' => 2 ) as $category => $slot ) {
+		register_block_pattern( "offlineops/section-latest-$category", array(
+			'title'    => sprintf( __( 'Product row %d', 'offlineops' ), $slot ),
+			'inserter' => false,
+			'content'  => sprintf( '<!-- wp:offlineops/home-product-rows {"align":"full","slot":%d} /-->', $slot ),
+		) );
 	}
 
 	register_block_type( 'offlineops/product-swatches', array(

@@ -75,8 +75,9 @@ function offlineops_seed_screen(): void {
 	?>
 	<div class="wrap">
 		<h1>OfflineOps demo data</h1>
-		<p>Creates a small furniture catalogue — beds, sofas and a side table — with
-		   colour and size attributes wired to the theme's swatches. Also sets up a storefront homepage if none is configured.</p>
+		<p>Creates a clothing catalogue — 24 products across women's, men's,
+		   shoes, bags and accessories — with colour and size attributes wired
+		   to the theme's swatches. Also sets up a storefront homepage if none is configured.</p>
 		<p><strong>Demo content.</strong> This ships with the theme so a new install can be filled in one click. On a real store, use <em>Undo</em> below before handover so the client does not inherit the sample products.</p>
 		<form method="post">
 			<?php wp_nonce_field( 'offlineops_seed' ); ?>
@@ -265,16 +266,16 @@ function offlineops_seed_image( string $file, string $title ): int {
 function offlineops_seed_media(): string {
 	$done = array();
 
-	// Category thumbnails. Woo reads term meta 'thumbnail_id'.
-	// Chairs and storage reuse an existing photograph: there is no dedicated
-	// seed asset for them, and a tile with no image falls back to a flat
-	// colour, which reads as a broken tile rather than an unconfigured one.
+	// Category thumbnails. Woo reads term meta 'thumbnail_id'. Every
+	// category has its own seed asset; a tile with no image falls back to a
+	// flat colour, which reads as a broken tile rather than an unconfigured
+	// one.
 	$cat_imgs = array(
-		'beds'    => array( 'cat-beds.jpg',   'تخت‌خواب' ),
-		'sofas'   => array( 'cat-sofas.jpg',  'مبلمان' ),
-		'tables'  => array( 'cat-tables.jpg', 'میز' ),
-		'chairs'  => array( 'cat-sofas.jpg',  'صندلی' ),
-		'storage' => array( 'cat-beds.jpg',   'کمد و دراور' ),
+		'women'       => array( 'cat-women.jpg',       'زنانه' ),
+		'men'         => array( 'cat-men.jpg',         'مردانه' ),
+		'shoes'       => array( 'cat-shoes.jpg',       'کفش' ),
+		'bags'        => array( 'cat-bags.jpg',        'کیف' ),
+		'accessories' => array( 'cat-accessories.jpg', 'اکسسوری' ),
 	);
 	foreach ( $cat_imgs as $slug => $info ) {
 		$term = get_term_by( 'slug', $slug, 'product_cat' );
@@ -298,9 +299,9 @@ function offlineops_seed_media(): string {
 	}
 	$shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
 	$slides = array(
-		array( 'banner-living.jpg', 'خانه‌ای که دوستش دارید', 'مبلمان دست‌ساز با چوب طبیعی و پارچه‌های بادوام.', 'مشاهده مبلمان', $shop ),
-		array( 'banner-bed.jpg',    'خوابی آرام، هر شب',       'تخت‌خواب‌هایی که برای سال‌ها ساخته شده‌اند.',      'مشاهده تخت‌خواب‌ها', $shop ),
-		array( 'banner-sale.jpg',   'تخفیف‌های این فصل',        'تا ۱۵٪ تخفیف روی مدل‌های منتخب.',                'دیدن تخفیف‌ها',   $shop ),
+		array( 'banner-collection.jpg', 'استایلی که خودت هستی', 'پوشاک زنانه و مردانه با پارچه‌های باکیفیت و دوخت تمیز.', 'مشاهده فروشگاه', $shop ),
+		array( 'banner-style.jpg',      'پاییز، لایه‌لایه',      'بافت، شال و پالتو؛ کالکشن جدید رسیده است.',            'دیدن کالکشن',     $shop ),
+		array( 'banner-sale.jpg',       'تخفیف‌های این هفته',    'تا ۱۵٪ تخفیف روی مدل‌های منتخب.',                      'دیدن تخفیف‌ها',   $shop ),
 	);
 	foreach ( $slides as $i => $slide ) {
 		$n = $i + 1;
@@ -318,14 +319,16 @@ function offlineops_seed_media(): string {
 		$opts[ "slide{$n}_url" ]   = $slide[4];
 		$done[] = 'slide:' . $n;
 	}
-	// Home rows three to five. The theme defaults the last three slots to
-	// "none" so a fresh install is not noisy, but the demo catalogue has five
-	// categories and the point of five slots is lost if three sit empty.
-	// Only ever fills a slot the client has never touched.
+	// Home rows. The theme defaults slots six and seven to "none" so a fresh
+	// install is not noisy, but the demo catalogue has five categories and
+	// the point of five slots is lost if they sit half empty. Only ever
+	// fills a slot the client has never touched.
 	$demo_rows = array(
-		3 => array( 'tables',  'میزهای تازه',     'میز ناهارخوری، عسلی و تحریر' ),
-		4 => array( 'chairs',  'صندلی‌های پرفروش', 'ناهارخوری، راحتی و اپن' ),
-		5 => array( 'storage', 'کمد و دراور',      'نظم بیشتر در اتاق خواب' ),
+		1 => array( 'women',       'جدیدترین‌های زنانه', 'شومیز، پالتو، مانتو و شلوار' ),
+		2 => array( 'men',         'جدیدترین‌های مردانه', 'کت‌تک، پیراهن و شلوار کتان' ),
+		3 => array( 'shoes',       'کفش‌های تازه',       'کتانی، بوت، پاشنه‌دار و رسمی' ),
+		4 => array( 'bags',        'کیف و کوله',         'دوشی، زنجیری و کوله‌پشتی' ),
+		5 => array( 'accessories', 'اکسسوری',            'شال، کمربند و لوازم جانبی' ),
 	);
 	foreach ( $demo_rows as $n => $row ) {
 		if ( isset( $opts[ "row{$n}_cat" ] ) && '' !== trim( (string) $opts[ "row{$n}_cat" ] ) ) {
@@ -444,28 +447,31 @@ function offlineops_seed_run(): string {
 	}
 
 	$colors = array(
-		'walnut' => array( 'گردویی', '#6b5847' ),
-		'oak'    => array( 'بلوط',   '#b08f6a' ),
-		'white'  => array( 'سفید',   '#f2efe9' ),
-		'black'  => array( 'مشکی',   '#2b2a28' ),
-		'grey'   => array( 'طوسی',   '#8d9096' ),
-		'cream'  => array( 'کرم',    '#ded3c0' ),
-		'navy'   => array( 'سرمه‌ای', '#35435c' ),
-		'olive'  => array( 'زیتونی', '#5c6b4f' ),
+		'white'    => array( 'سفید',    '#f2efe9' ),
+		'black'    => array( 'مشکی',    '#2b2a28' ),
+		'grey'     => array( 'طوسی',    '#8d9096' ),
+		'cream'    => array( 'کرم',     '#ded3c0' ),
+		'navy'     => array( 'سرمه‌ای', '#35435c' ),
+		'olive'    => array( 'زیتونی',  '#5c6b4f' ),
+		'brown'    => array( 'قهوه‌ای', '#7a5230' ),
+		'burgundy' => array( 'شرابی',   '#6d2436' ),
 	);
 	foreach ( $colors as $slug => $c ) {
 		offlineops_seed_term( $tax_color, $c[0], $slug, $c[1] );
 	}
 
+	// Clothing sizes: garment sizes for apparel, EU sizes for shoes.
 	$sizes = array(
-		'160-200' => '۱۶۰×۲۰۰',
-		'180-200' => '۱۸۰×۲۰۰',
-		'90-200'  => '۹۰×۲۰۰',
-		'two'     => 'دو نفره',
-		'three'   => 'سه نفره',
-		'lshape'  => 'ال شکل',
-		'4-seat'  => '۴ نفره',
-		'6-seat'  => '۶ نفره',
+		's'  => 'S',
+		'm'  => 'M',
+		'l'  => 'L',
+		'xl' => 'XL',
+		'38' => '۳۸',
+		'39' => '۳۹',
+		'40' => '۴۰',
+		'41' => '۴۱',
+		'42' => '۴۲',
+		'43' => '۴۳',
 	);
 	foreach ( $sizes as $slug => $name ) {
 		offlineops_seed_term( $tax_size, $name, $slug );
@@ -475,11 +481,11 @@ function offlineops_seed_run(): string {
 	// three-category catalogue leaves two of them untestable.
 	$cats = array();
 	foreach ( array(
-		'beds'    => 'تخت‌خواب',
-		'sofas'   => 'مبلمان',
-		'tables'  => 'میز',
-		'chairs'  => 'صندلی',
-		'storage' => 'کمد و دراور',
+		'women'       => 'زنانه',
+		'men'         => 'مردانه',
+		'shoes'       => 'کفش',
+		'bags'        => 'کیف',
+		'accessories' => 'اکسسوری',
 	) as $slug => $name ) {
 		$t = get_term_by( 'slug', $slug, 'product_cat' );
 		if ( ! $t ) {
@@ -509,111 +515,111 @@ function offlineops_seed_run(): string {
 	 * back the same attachment thereafter.
 	 */
 	$catalogue = array(
-		/* ---- تخت‌خواب ---- */
-		array( 'sku' => 'OO-BED-ARAM', 'name' => 'تخت‌خواب دو نفره مدل آرام', 'img' => 'bed-aram', 'cat' => 'beds',
-			'desc' => 'تخت‌خواب دو نفره با بدنه چوب طبیعی و تاج بلند. مناسب اتاق‌خواب‌های مدرن با فضای متوسط به بالا.',
-			'short' => 'بدنه چوب طبیعی، تاج بلند پارچه‌ای، تحویل و نصب رایگان.',
-			'price' => 28500000, 'colors' => array( 'walnut', 'white', 'black' ), 'sizes' => array( '160-200', '180-200' ) ),
-		array( 'sku' => 'OO-BED-SARA', 'name' => 'تخت‌خواب یک نفره مدل سارا', 'img' => 'bed-sara', 'cat' => 'beds',
-			'desc' => 'تخت یک نفره جمع‌وجور با طراحی ساده، مناسب اتاق نوجوان یا فضاهای کوچک.',
-			'short' => 'طراحی ساده و کم‌حجم، مناسب فضاهای کوچک.',
-			'price' => 16900000, 'colors' => array( 'white', 'grey', 'walnut' ), 'sizes' => array( '90-200' ) ),
-		array( 'sku' => 'OO-BED-DENA', 'name' => 'تخت‌خواب دو نفره مدل دنا', 'img' => 'bed-aram', 'cat' => 'beds',
-			'desc' => 'تخت دو نفره با تاج چوبی شیاردار و پایه‌های بلند. زیر تخت باز و قابل نظافت.',
-			'short' => 'تاج چوبی شیاردار، پایه بلند.',
-			'price' => 31200000, 'colors' => array( 'oak', 'walnut' ), 'sizes' => array( '160-200', '180-200' ) ),
-		array( 'sku' => 'OO-BED-NASIM', 'name' => 'تخت‌خواب یک نفره مدل نسیم', 'img' => 'bed-sara', 'cat' => 'beds',
-			'desc' => 'تخت یک نفره با کشوی کناری برای نگهداری ملحفه و لوازم خواب.',
-			'short' => 'دارای کشوی جانبی.',
-			'price' => 19400000, 'colors' => array( 'cream', 'grey' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-BED-ALVAND', 'name' => 'تخت‌خواب دو نفره مدل الوند', 'img' => 'bed-aram', 'cat' => 'beds',
-			'desc' => 'تخت دو نفره با باکس جک‌دار؛ تمام فضای زیر تخت قابل استفاده است.',
-			'short' => 'باکس جک‌دار، فضای نگهداری کامل.',
-			'price' => 38700000, 'colors' => array( 'black', 'navy', 'walnut' ), 'sizes' => array( '160-200', '180-200' ) ),
+		/* ---- پوشاک زنانه ---- */
+		array( 'sku' => 'OO-WMN-PALTO', 'name' => 'پالتو کتی وین', 'img' => 'coat', 'cat' => 'women',
+			'desc' => 'پالتو کتی بلند با برش کلاسیک و یقه پهن. مناسب استایل رسمی و مهمانی.',
+			'short' => 'برش کلاسیک، یقه پهن.',
+			'price' => 12500000, 'colors' => array( 'black', 'cream', 'grey' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-WMN-SHIRT', 'name' => 'شومیز لوکا', 'img' => 'shirt', 'cat' => 'women',
+			'desc' => 'شومیز سبک با یقه نرم، مناسب استفاده روزمره و رسمی.',
+			'short' => 'پارچه سبک و نرم.',
+			'price' => 4600000, 'colors' => array( 'white', 'cream', 'black' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-WMN-PONCHO', 'name' => 'پانچو الگانت', 'img' => 'coat', 'cat' => 'women',
+			'desc' => 'پانچو با برش رها، روی استایل‌های زمستانی لایه‌لایه پوشیده شود.',
+			'short' => 'برش رها، آزاد.',
+			'price' => 8500000, 'colors' => array( 'cream', 'black' ), 'sizes' => array( 'm', 'l' ) ),
+		array( 'sku' => 'OO-WMN-TROUSERS', 'name' => 'شلوار فلو زغالی', 'img' => 'trousers', 'cat' => 'women',
+			'desc' => 'شلوار فلو با کمر بلند و اتوی ثابت، قد را کشیده‌تر نشان می‌دهد.',
+			'short' => 'کمر بلند، فلو.',
+			'price' => 5900000, 'colors' => array( 'black', 'grey' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-WMN-BLAZER', 'name' => 'کت مارال', 'img' => 'men', 'cat' => 'women',
+			'desc' => 'کت ساختارمند با سرشانه تقویت‌شده، مناسب استایل رسمی و اداری.',
+			'short' => 'برش ساختارمند، سرشانه.',
+			'price' => 7900000, 'colors' => array( 'grey', 'black' ), 'sizes' => array( 's', 'm', 'l' ) ),
+		array( 'sku' => 'OO-WMN-MANTO', 'name' => 'مانتو بهار', 'img' => 'coat', 'cat' => 'women',
+			'desc' => 'مانتو سبک با برش روان، مناسب بهار و تابستان.',
+			'short' => 'برش روان، سبک.',
+			'price' => 6400000, 'colors' => array( 'olive', 'cream' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-WMN-BLOUSE', 'name' => 'بلوز حریر', 'img' => 'shirt', 'cat' => 'women',
+			'desc' => 'بلوز حریر با آستین سرشانه‌دار، مناسب مهمانی و دورهمی.',
+			'short' => 'حریر، آستین سرشانه‌دار.',
+			'price' => 2800000, 'colors' => array( 'cream', 'black' ), 'sizes' => array() ),
 
-		/* ---- مبلمان ---- */
-		array( 'sku' => 'OO-SOFA-RAHA', 'name' => 'مبل راحتی مدل رها', 'img' => 'sofa-raha', 'cat' => 'sofas',
-			'desc' => 'مبل راحتی با رویه پارچه‌ای ضد لک و فوم سرد با تراکم بالا. ساختار چوب راش.',
-			'short' => 'پارچه ضد لک، فوم سرد، اسکلت چوب راش.',
-			'price' => 42000000, 'colors' => array( 'olive', 'cream', 'navy' ), 'sizes' => array( 'two', 'three' ) ),
-		array( 'sku' => 'OO-SOFA-NILA', 'name' => 'مبل ال مدل نیلا', 'img' => 'sofa-nila', 'cat' => 'sofas',
-			'desc' => 'مبل ال شکل با قابلیت چیدمان راست و چپ، مناسب نشیمن‌های بزرگ.',
-			'short' => 'چیدمان راست و چپ، مناسب نشیمن بزرگ.',
-			'price' => 58000000, 'colors' => array( 'cream', 'grey', 'navy' ), 'sizes' => array( 'lshape' ) ),
-		array( 'sku' => 'OO-SOFA-AVA', 'name' => 'مبل تخت‌شو مدل آوا', 'img' => 'sofa-ava', 'cat' => 'sofas',
-			'desc' => 'مبل تخت‌شو با مکانیزم کشویی و صندوق داخلی برای نگهداری لوازم خواب.',
-			'short' => 'مکانیزم کشویی، صندوق داخلی.',
-			'price' => 36500000, 'colors' => array( 'grey', 'navy', 'olive' ), 'sizes' => array( 'two', 'three' ) ),
-		array( 'sku' => 'OO-SOFA-KAVEH', 'name' => 'مبل راحتی مدل کاوه', 'img' => 'sofa-raha', 'cat' => 'sofas',
-			'desc' => 'مبل کلاسیک با دسته‌های چوبی منبت و رویه مخمل. مناسب پذیرایی رسمی.',
-			'short' => 'دسته چوبی منبت، رویه مخمل.',
-			'price' => 64500000, 'colors' => array( 'navy', 'olive' ), 'sizes' => array( 'three' ) ),
-		array( 'sku' => 'OO-SOFA-PARIA', 'name' => 'مبل دو نفره مدل پریا', 'img' => 'sofa-ava', 'cat' => 'sofas',
-			'desc' => 'مبل دو نفره جمع‌وجور برای آپارتمان‌های کوچک و اتاق کار.',
-			'short' => 'ابعاد کم، مناسب آپارتمان.',
-			'price' => 23800000, 'colors' => array( 'grey', 'cream' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-SOFA-ARTA', 'name' => 'مبل ال مدل آرتا', 'img' => 'sofa-nila', 'cat' => 'sofas',
-			'desc' => 'مبل ال با پاف متحرک؛ آرایش نشیمن را می‌توان هر زمان تغییر داد.',
-			'short' => 'پاف متحرک، چیدمان آزاد.',
-			'price' => 51900000, 'colors' => array( 'olive', 'cream', 'black' ), 'sizes' => array( 'lshape' ) ),
+		/* ---- پوشاک مردانه ---- */
+		array( 'sku' => 'OO-MEN-BLAZER', 'name' => 'کت تک مردانه آریا', 'img' => 'men', 'cat' => 'men',
+			'desc' => 'کت تک مردانه با برش اسلیم، مناسب مجالس رسمی و اداری.',
+			'short' => 'برش اسلیم، دوم دکمه.',
+			'price' => 9800000, 'colors' => array( 'navy', 'black', 'grey' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-MEN-SHIRT', 'name' => 'پیراهن جین لینک', 'img' => 'shirt', 'cat' => 'men',
+			'desc' => 'پیراهن جین نخی با یقه دکمه‌دار، مناسب استفاده روزمره.',
+			'short' => 'جین نخی، روزمره.',
+			'price' => 3200000, 'colors' => array( 'navy', 'black' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-MEN-TROUSERS', 'name' => 'شلوار کتان اسلیم', 'img' => 'trousers', 'cat' => 'men',
+			'desc' => 'شلوار کتان اسلیم با کمی کشسانی، برای نشستن طولانی راحت است.',
+			'short' => 'برش اسلیم، کشسانی.',
+			'price' => 2900000, 'colors' => array( 'black', 'navy', 'grey' ), 'sizes' => array( 's', 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-MEN-COAT', 'name' => 'پالتو مردانه باران', 'img' => 'coat', 'cat' => 'men',
+			'desc' => 'پالتو مردانه با آستر و یقه ایستاده، مناسب هوای سرد.',
+			'short' => 'آستردار، یقه ایستاده.',
+			'price' => 11200000, 'colors' => array( 'black', 'navy' ), 'sizes' => array( 'm', 'l', 'xl' ) ),
+		array( 'sku' => 'OO-MEN-TSHIRT', 'name' => 'تی‌شرت پنبه‌ای', 'img' => 'men', 'cat' => 'men',
+			'desc' => 'تی‌شرت نخی صد‌در‌صد با یقه گرد، در رنگ‌های مختلف.',
+			'short' => 'نخ صد‌در‌صد، یقه گرد.',
+			'price' => 1200000, 'colors' => array( 'white', 'black', 'olive' ), 'sizes' => array() ),
+		array( 'sku' => 'OO-MEN-SUIT', 'name' => 'ست کت و شلوار مجلسی', 'img' => 'men', 'cat' => 'men',
+			'desc' => 'ست کت و شلوار مجلسی با آستر ساتن، مناسب مراسم و مجالس رسمی.',
+			'short' => 'ست، آستر ساتن.',
+			'price' => 15500000, 'colors' => array( 'black', 'navy' ), 'sizes' => array( 's', 'm', 'l' ) ),
 
-		/* ---- میز ---- */
-		array( 'sku' => 'OO-TBL-NOOR', 'name' => 'میز عسلی مدل نور', 'img' => 'table-noor', 'cat' => 'tables',
-			'desc' => 'میز عسلی چوبی با پایه‌های مخروطی و رویه روکش طبیعی.',
-			'short' => 'چوب طبیعی، پایه مخروطی.',
-			'price' => 4900000, 'colors' => array( 'walnut', 'oak' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-TBL-BAHAR', 'name' => 'میز ناهارخوری مدل بهار', 'img' => 'table-noor', 'cat' => 'tables',
-			'desc' => 'میز ناهارخوری با صفحه چوب یکپارچه و امکان افزایش طول.',
-			'short' => 'صفحه یکپارچه، قابل افزایش طول.',
-			'price' => 32400000, 'colors' => array( 'walnut', 'white' ), 'sizes' => array( '4-seat', '6-seat' ) ),
-		array( 'sku' => 'OO-TBL-MAHOUR', 'name' => 'میز جلو مبلی مدل ماهور', 'img' => 'table-noor', 'cat' => 'tables',
-			'desc' => 'میز جلو مبلی با طبقه زیرین و لبه‌های گرد، ایمن برای خانه‌های بچه‌دار.',
-			'short' => 'طبقه زیرین، لبه گرد.',
-			'price' => 7600000, 'colors' => array( 'oak', 'black' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-TBL-KUSHA', 'name' => 'میز تحریر مدل کوشا', 'img' => 'table-noor', 'cat' => 'tables',
-			'desc' => 'میز تحریر با دو کشو و محل عبور کابل در پشت صفحه.',
-			'short' => 'دو کشو، مسیر کابل.',
-			'price' => 11200000, 'colors' => array( 'white', 'walnut' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-TBL-RADIN', 'name' => 'میز کنسول مدل رادین', 'img' => 'table-noor', 'cat' => 'tables',
-			'desc' => 'کنسول باریک برای ورودی خانه، همراه با آینه قابل نصب.',
-			'short' => 'عمق کم، مناسب ورودی.',
-			'price' => 9800000, 'colors' => array( 'cream', 'walnut' ), 'sizes' => array() ),
+		/* ---- کفش ---- */
+		array( 'sku' => 'OO-SHO-HEEL', 'name' => 'کفش پاشنه‌دار کانی', 'img' => 'heels', 'cat' => 'shoes',
+			'desc' => 'کفش پاشنه‌دار با پاشنه ۷ سانتی و پنجه گرد، مناسب استایل رسمی.',
+			'short' => 'پاشنه ۷ سانتی، پنجه گرد.',
+			'price' => 4200000, 'colors' => array( 'black', 'burgundy' ), 'sizes' => array( '38', '39', '40', '41' ) ),
+		array( 'sku' => 'OO-SHO-SNEAKER', 'name' => 'کتانی ری', 'img' => 'casual', 'cat' => 'shoes',
+			'desc' => 'کتانی سبک با زیره نرم و ضدلغزش، مناسب استفاده روزمره و ورزشی.',
+			'short' => 'زیره نرم، سبک.',
+			'price' => 3800000, 'colors' => array( 'white', 'black' ), 'sizes' => array( '39', '40', '41', '42', '43' ) ),
+		array( 'sku' => 'OO-SHO-BOOT', 'name' => 'نیم‌ بوت چرم', 'img' => 'casual', 'cat' => 'shoes',
+			'desc' => 'نیم‌ بوت چرم طبیعی با زیپ کناری و زیره لغنده.',
+			'short' => 'چرم طبیعی، زیپ کناری.',
+			'price' => 5600000, 'colors' => array( 'brown', 'black' ), 'sizes' => array( '38', '39', '40', '41', '42', '43' ) ),
+		array( 'sku' => 'OO-SHO-LOAFER', 'name' => 'کفش رسمی لوفر', 'img' => 'casual', 'cat' => 'shoes',
+			'desc' => 'کفش رسمی لوفر با زیره چرم، مناسب کت و شلوار و استایل رسمی.',
+			'short' => 'زیره چرم، رسمی.',
+			'price' => 4900000, 'colors' => array( 'brown', 'black' ), 'sizes' => array( '40', '41', '42', '43' ) ),
+		array( 'sku' => 'OO-SHO-SANDAL', 'name' => 'صندل تابستانی', 'img' => 'heels', 'cat' => 'shoes',
+			'desc' => 'صندل تابستانی سبک با بند قابل تنظیم.',
+			'short' => 'بند قابل تنظیم، سبک.',
+			'price' => 1900000, 'colors' => array( 'cream', 'brown' ), 'sizes' => array() ),
 
-		/* ---- صندلی ---- */
-		array( 'sku' => 'OO-CHR-VIONA', 'name' => 'صندلی ناهارخوری مدل ویونا', 'img' => 'sofa-ava', 'cat' => 'chairs',
-			'desc' => 'صندلی ناهارخوری با نشیمن پارچه‌ای و پایه چوب راش. فروش تکی و ست چهارتایی.',
-			'short' => 'نشیمن پارچه‌ای، پایه راش.',
-			'price' => 5400000, 'colors' => array( 'grey', 'cream', 'olive' ), 'sizes' => array( '4-seat' ) ),
-		array( 'sku' => 'OO-CHR-TARA', 'name' => 'صندلی راحتی مدل تارا', 'img' => 'sofa-raha', 'cat' => 'chairs',
-			'desc' => 'صندلی راحتی با زیرپایی مجزا، مناسب گوشه مطالعه.',
-			'short' => 'همراه زیرپایی.',
-			'price' => 14700000, 'colors' => array( 'olive', 'navy' ), 'sizes' => array( 'two' ) ),
-		array( 'sku' => 'OO-CHR-SOREN', 'name' => 'صندلی اپن مدل سورن', 'img' => 'table-noor', 'cat' => 'chairs',
-			'desc' => 'صندلی اپن با ارتفاع قابل تنظیم و پایه فلزی مات.',
-			'short' => 'ارتفاع قابل تنظیم.',
-			'price' => 6300000, 'colors' => array( 'black', 'white' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-CHR-NIKA', 'name' => 'صندلی گهواره‌ای مدل نیکا', 'img' => 'sofa-nila', 'cat' => 'chairs',
-			'desc' => 'صندلی گهواره‌ای با بدنه خم چوب و نشیمن قابل شست‌وشو.',
-			'short' => 'بدنه خم چوب، نشیمن شست‌وشوپذیر.',
-			'price' => 12900000, 'colors' => array( 'oak', 'cream' ), 'sizes' => array() ),
+		/* ---- کیف و کوله ---- */
+		array( 'sku' => 'OO-BAG-MINI', 'name' => 'کیف دوشی مینی', 'img' => 'bag', 'cat' => 'bags',
+			'desc' => 'کیف دوشی مینی با بند قابل تنظیم، مناسب استفاده روزمره و مهمانی.',
+			'short' => 'بند قابل تنظیم، مینی.',
+			'price' => 2400000, 'colors' => array( 'black', 'brown' ), 'sizes' => array() ),
+		array( 'sku' => 'OO-BAG-BACKPACK', 'name' => 'کوله‌پشتی شهری', 'img' => 'bag', 'cat' => 'bags',
+			'desc' => 'کوله‌پشتی شهری با محفظه لپ‌تاپ و پارچه ضدآب.',
+			'short' => 'محفظه لپ‌تاپ، ضدآب.',
+			'price' => 1800000, 'colors' => array( 'black', 'navy' ), 'sizes' => array() ),
+		array( 'sku' => 'OO-BAG-CROSS', 'name' => 'کیف زنجیری چرم', 'img' => 'bag', 'cat' => 'bags',
+			'desc' => 'کیف دوشی چرم با چند محفظه و زنجیر فلزی.',
+			'short' => 'چند محفظه، زنجیر.',
+			'price' => 3100000, 'colors' => array( 'brown', 'black' ), 'sizes' => array() ),
 
-		/* ---- کمد و دراور ---- */
-		array( 'sku' => 'OO-STG-AYHAN', 'name' => 'کمد لباس مدل آیهان', 'img' => 'bed-aram', 'cat' => 'storage',
-			'desc' => 'کمد لباس درب ریلی با آینه تمام‌قد و قفسه‌بندی داخلی قابل جابه‌جایی.',
-			'short' => 'درب ریلی، آینه تمام‌قد.',
-			'price' => 44300000, 'colors' => array( 'white', 'walnut' ), 'sizes' => array( '160-200', '180-200' ) ),
-		array( 'sku' => 'OO-STG-SHAYAN', 'name' => 'دراور مدل شایان', 'img' => 'bed-sara', 'cat' => 'storage',
-			'desc' => 'دراور پنج کشو با ریل آرام‌بند و رویه مقاوم به رطوبت.',
-			'short' => 'پنج کشو، ریل آرام‌بند.',
-			'price' => 17600000, 'colors' => array( 'white', 'grey', 'oak' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-STG-MAHTA', 'name' => 'کتابخانه مدل مهتا', 'img' => 'table-noor', 'cat' => 'storage',
-			'desc' => 'کتابخانه پنج طبقه با امکان نصب به دیوار برای ایمنی بیشتر.',
-			'short' => 'پنج طبقه، قابل نصب به دیوار.',
-			'price' => 13500000, 'colors' => array( 'oak', 'black' ), 'sizes' => array() ),
-		array( 'sku' => 'OO-STG-BITA', 'name' => 'جاکفشی مدل بیتا', 'img' => 'table-noor', 'cat' => 'storage',
-			'desc' => 'جاکفشی سه طبقه با درب تاشو و نشیمن کوچک در بالا.',
-			'short' => 'درب تاشو، نشیمن بالا.',
-			'price' => 8200000, 'colors' => array( 'white', 'walnut' ), 'sizes' => array() ),
+		/* ---- اکسسوری ---- */
+		array( 'sku' => 'OO-ACC-SCARF', 'name' => 'شال ابریشم', 'img' => 'scarf', 'cat' => 'accessories',
+			'desc' => 'شال ابریشم سبک با لبه دوخت دستی.',
+			'short' => 'ابریشم، لبه دوخت دستی.',
+			'price' => 950000, 'colors' => array( 'cream', 'navy', 'burgundy' ), 'sizes' => array() ),
+		array( 'sku' => 'OO-ACC-BELT', 'name' => 'کمربند چرم', 'img' => 'scarf', 'cat' => 'accessories',
+			'desc' => 'کمربند چرم طبیعی با سگک فلزی، در سایزهای مختلف.',
+			'short' => 'چرم طبیعی، سگک فلزی.',
+			'price' => 750000, 'colors' => array( 'brown', 'black' ), 'sizes' => array() ),
+		array( 'sku' => 'OO-ACC-WOOL', 'name' => 'شال پشمی', 'img' => 'scarf', 'cat' => 'accessories',
+			'desc' => 'شال پشمی گرم با ریشه، مناسب هوای سرد.',
+			'short' => 'پشم گرم، ریشه‌دار.',
+			'price' => 1350000, 'colors' => array( 'grey', 'burgundy', 'navy' ), 'sizes' => array() ),
 	);
 
 	$made    = 0;
@@ -708,7 +714,7 @@ function offlineops_seed_run(): string {
 					$v->set_attributes( array( $tax_color => $c, $tax_size => $s ) );
 					// Larger sizes cost more; a flat price across variations
 					// would not exercise Woo's price-range display.
-					$bump = in_array( $s, array( '180-200', 'three', 'lshape', '6-seat' ), true ) ? 1.18 : 1.0;
+					$bump = in_array( $s, array( 'xl', '42', '43' ), true ) ? 1.18 : 1.0;
 					$v->set_regular_price( (string) (int) round( $item['price'] * $bump ) );
 					if ( 0 === $i ) {
 						$v->set_sale_price( (string) (int) round( $item['price'] * $bump * 0.85 ) );
@@ -839,19 +845,19 @@ function offlineops_seed_pages(): string {
 		'contact_form_intro'   => 'فرم زیر را پر کنید. وارد کردن شماره تماس الزامی است تا بتوانیم سریع‌تر با شما تماس بگیریم.',
 
 		/* About page. */
-		'about_lead' => 'هیربد از یک کارگاه کوچک نجاری شروع شد و امروز مبلمان و تخت‌خوابی می‌سازد که قرار است سال‌ها در خانه بماند، نه یک فصل.',
-		'about_story_heading' => 'از یک کارگاه کوچک تا خانه‌های شما',
-		'about_story' => "کار ما با یک اره، یک دستگاه فرز و سفارش‌هایی شروع شد که از زبان همسایه‌ها می‌رسید. همان روزها یک چیز را یاد گرفتیم: مبل خوب از جایی ساخته می‌شود که دیده نمی‌شود — از اتصال، از چوب خشک‌شده، از پارچه‌ای که بعد از دو سال نشیمن هنوز شکل خودش را دارد.\n\nامروز کارگاه بزرگ‌تر است اما ترتیب کار عوض نشده. هر سفارش را خودمان می‌بریم، مونتاژ می‌کنیم و پرداخت می‌دهیم. اگر قطعه‌ای ایراد داشته باشد، پیش از بسته‌بندی کنار گذاشته می‌شود.\n\nبرای ما مبلمان کالای یک‌بارمصرف نیست. به همین دلیل قطعات یدکی را نگه می‌داریم و اگر چند سال بعد برای تعویض پارچه یا یک پیچ سراغ‌مان بیایید، همان مدل را پیدا می‌کنیم.",
+		'about_lead' => 'فروشگاه ما از یک بوتیک کوچک با انتخابی محدود شروع شد و امروز پوشاک زنانه، مردانه، کفش و اکسسوری می‌فروشد؛ لباسی که قرار است سال‌ها در کمد بماند، نه یک فصل.',
+		'about_story_heading' => 'از یک بوتیک کوچک تا کمدهای شما',
+		'about_story' => "کار ما با یک بوتیک کوچک و اعتماد مشتری‌های محلی شروع شد. همان روزها یک چیز را یاد گرفتیم: لباس خوب از جایی شروع می‌شود که دیده نمی‌شود — از انتخاب پارچه، از دوخت تمیز، از سایزی که همان اول درست نشسته باشد.\n\nامروز انتخاب بزرگ‌تر است اما ترتیب کار عوض نشده. هر مدل را پیش از ارسال خودمان بررسی می‌کنیم؛ اگر دوخت یا سایزی ایراد داشته باشد، پیش از بسته‌بندی کنار گذاشته می‌شود.\n\nبرای ما لباس کالای یک‌بارمصرف نیست. به همین دلیل راهنمای سایز هر محصول را دقیق می‌نویسیم و اگر سایز مناسب نبود، تا هفت روز بعد بدون قید و شرط تعویض می‌کنیم.",
 		'about_craft_heading' => 'آنچه برای ما اهمیت دارد',
 		'about_craft_intro'   => 'سه چیزی که در هر سفارش به آن پایبندیم.',
-		'about_value1_title'  => 'چوب طبیعی خشک‌شده',
-		'about_value1_text'   => 'بدنه‌ها از چوب با رطوبت کنترل‌شده ساخته می‌شود، نه از تخته فشرده. چوبی که درست خشک نشده باشد بعد از یک زمستان تاب می‌خورد.',
-		'about_value2_title'  => 'ساخت در کارگاه خودمان',
-		'about_value2_text'   => 'هر قطعه در کارگاه خودمان بریده، مونتاژ و پرداخت می‌شود. خط تولید انبوه سرعت می‌آورد و دقت را می‌برد.',
-		'about_value3_title'  => 'ضمانت و قطعات یدکی',
-		'about_value3_text'   => 'سازه و اتصالات پنج سال ضمانت دارد و قطعات یدکی مدل‌های قبلی را نگه می‌داریم، تا تعمیر به تعویض تبدیل نشود.',
-		'about_cta_heading'   => 'مبلمان خانه‌تان را انتخاب کنید',
-		'about_cta_text'      => 'مجموعه کامل مبلمان، تخت‌خواب و میز را در فروشگاه ببینید.',
+		'about_value1_title'  => 'پارچه باکیفیت و بادوام',
+		'about_value1_text'   => 'عمده مدل‌ها از الیاف طبیعی یا پارچه‌های درجه‌یک دوخته می‌شوند؛ پارچه‌ای که بعد از چند بار شست‌وشو شکل و رنگ خودش را نگه دارد.',
+		'about_value2_title'  => 'انتخاب دقیق، نه انبوه',
+		'about_value2_text'   => 'هر مدل پیش از ورود به فروشگاه بررسی می‌شود. بهتر است ده لباس خوب موجود باشد تا صدها لباسی که هیچ‌کدام دوخت مطمئنی ندارند.',
+		'about_value3_title'  => 'تعویض سایز بدون قید و شرط',
+		'about_value3_text'   => 'اگر سایز مناسب نبود، تا هفت روز بعد لباس را تعویض می‌کنیم. راهنمای سایز هر محصول را با دقت نوشته‌ایم تا انتخاب از همان اول درست باشد.',
+		'about_cta_heading'   => 'استایل خودتان را انتخاب کنید',
+		'about_cta_text'      => 'مجموعه کامل پوشاک زنانه، مردانه، کفش، کیف و اکسسوری را در فروشگاه ببینید.',
 		'about_cta_label'     => 'رفتن به فروشگاه',
 		'about_cta_url'       => $shop,
 	);
@@ -865,9 +871,9 @@ function offlineops_seed_pages(): string {
 	}
 
 	// The story image. A generated placeholder, and it reads as one — swap it
-	// for a photograph of the actual workshop before launch.
+	// for a photograph of the actual shop before launch.
 	if ( empty( $opts['about_image'] ) ) {
-		$img = offlineops_seed_image( 'banner-living.jpg', 'کارگاه هیربد' );
+		$img = offlineops_seed_image( 'banner-collection.jpg', 'ویترین فروشگاه پوشاک' );
 		if ( $img ) {
 			$opts['about_image'] = $img;
 			$done[]              = 'opt:about_image';
@@ -880,7 +886,7 @@ function offlineops_seed_pages(): string {
 }
 
 function offlineops_seed_info_pages(): array {
-	return array( 'about' => 'درباره هیربد', 'contact' => 'تماس با ما' );
+	return array( 'about' => 'درباره ما', 'contact' => 'تماس با ما' );
 }
 
 function offlineops_seed_missing_pages( array $pages ): array {
