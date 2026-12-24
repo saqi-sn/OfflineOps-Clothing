@@ -82,9 +82,9 @@
 	overflow-x: auto;
 	overscroll-behavior-inline: contain;
 	scroll-snap-type: x proximity;
-	/* Room for the card's hover lift and shadow, which would otherwise be
-	   clipped by the scroll container. */
-	padding-block: 4px 14px;
+	/* A little breathing room so focus outlines on the cards are not clipped
+	   by the scroll container. */
+	padding-block: 4px 8px;
 	scrollbar-width: none;
 }
 

@@ -14,8 +14,9 @@
  * render — without it each block renders context-blind and the card collapses
  * to nothing. See trap 8 in docs/HANDOFF-design-fixes.md.
  *
- * Deliberately no wishlist, compare or quick view: three more things to style,
- * explain and support, none of which sell furniture.
+ * Deliberately no wishlist, compare, quick view or add-to-cart button: per
+ * the client's design the card is the photo plus the title and price, nothing
+ * else. The rendered card lives in inc/product-cards.php — keep this in sync.
  */
 ?>
 <!-- wp:woocommerce/product-image {"showSaleBadge":false,"isDescendentOfQueryLoop":true,"imageSizing":"thumbnail","className":"oo-card__media"} -->
@@ -43,4 +44,3 @@
 </div>
 <!-- /wp:group -->
 
-<!-- wp:woocommerce/product-button {"isDescendentOfQueryLoop":true,"fontSize":"xs","className":"oo-card__cta"} /-->

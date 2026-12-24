@@ -72,7 +72,7 @@ function offlineops_render_product_cards( WP_Block $block ): string {
 	);
 }
 
-function offlineops_render_product_card( WC_Product $product, bool $show_categories, bool $show_rating, bool $show_swatches, bool $allow_ajax = true ): void {
+function offlineops_render_product_card( WC_Product $product, bool $show_categories, bool $show_rating, bool $show_swatches ): void {
 	$id       = $product->get_id();
 	$url      = $product->get_permalink();
 	$title    = get_the_title( $id );
@@ -118,15 +118,6 @@ function offlineops_render_product_card( WC_Product $product, bool $show_categor
 					<?php echo offlineops_product_card_swatches( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer. ?>
 				<?php endif; ?>
 			</div>
-		</div>
-		<div class="wp-block-button wc-block-components-product-button oo-card__cta has-xs-font-size">
-			<?php
-			woocommerce_template_loop_add_to_cart( array(
-				'class'                 => offlineops_product_card_button_class( $product, $allow_ajax ),
-				// A product can appear in multiple rows; Woo's description ID is product-scoped.
-				'aria_describedby_text' => null,
-			) );
-			?>
 		</div>
 	</li>
 	<?php
@@ -183,14 +174,6 @@ function offlineops_product_search( WP_REST_Request $request ): WP_REST_Response
 	$show_rating     = offlineops_option( 'card_rating' ) && wc_review_ratings_enabled();
 	$show_swatches   = (bool) offlineops_option( 'card_swatches' );
 	$previous        = $GLOBALS['product'] ?? null;
-	$add_to_cart_url = static function ( string $url, WC_Product $product ): string {
-		// Woo's simple-product fallback normally points back to the current request (our REST route).
-		if ( $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() ) {
-			return add_query_arg( 'add-to-cart', $product->get_id(), $product->get_permalink() );
-		}
-		return $url;
-	};
-	add_filter( 'woocommerce_product_add_to_cart_url', $add_to_cart_url, 10, 2 );
 	ob_start();
 	$count = 0;
 	try {
@@ -200,12 +183,10 @@ function offlineops_product_search( WP_REST_Request $request ): WP_REST_Response
 				continue;
 			}
 			$GLOBALS['product'] = $product;
-			// Search also runs on non-shop pages that intentionally omit Woo's AJAX scripts.
-			offlineops_render_product_card( $product, $show_categories, $show_rating, $show_swatches, false );
+			offlineops_render_product_card( $product, $show_categories, $show_rating, $show_swatches );
 			++$count;
 		}
 	} finally {
-		remove_filter( 'woocommerce_product_add_to_cart_url', $add_to_cart_url, 10 );
 		$GLOBALS['product'] = $previous;
 		$cards = (string) ob_get_clean();
 	}
@@ -226,12 +207,3 @@ add_action( 'rest_api_init', static function (): void {
 	) );
 } );
 
-function offlineops_product_card_button_class( WC_Product $product, bool $allow_ajax = true ): string {
-	$classes = 'wp-block-button__link wp-element-button wc-block-components-product-button__button product_type_' . $product->get_type();
-	if ( $allow_ajax && $product->supports( 'ajax_add_to_cart' ) && $product->is_purchasable() && $product->is_in_stock()
-		&& 'yes' === get_option( 'woocommerce_enable_ajax_add_to_cart' ) && 'yes' !== get_option( 'woocommerce_cart_redirect_after_add' ) ) {
-		wp_enqueue_script( 'wc-add-to-cart' );
-		$classes .= ' add_to_cart_button ajax_add_to_cart';
-	}
-	return $classes;
-}

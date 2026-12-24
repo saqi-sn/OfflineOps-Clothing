@@ -269,70 +269,43 @@ html:has(.oo-search[open]) { overflow: hidden; }
 .oo-announce a { color: inherit; text-decoration: underline; }
 
 /* ---------- Product cards ----------
- * One card, built once in patterns/product-card.php and used by every product
- * listing. Deliberately no wishlist, compare or quick-view affordances.
- *
- * The card is a surface in its own right: white panel, soft border, the photo
- * floating on it. Everything below the photo is one flex column so the price
- * row can be pinned to the bottom and line up across a row of cards.
+ * One card, used by every product listing: the photo full-bleed on top, then
+ * the title and the price beneath it. Deliberately no wishlist, compare,
+ * quick-view or add-to-cart affordances — per the client's design the photo
+ * and the two lines of text are the whole card.
  */
 .wc-block-product-template li.wc-block-product {
-	/* Declared on the card, not the button: custom properties inherit down, so
-	   a value set on .oo-card__cta is invisible to .oo-card__body above it. */
-	--oo-cta-h: 2.75rem;
 	position: relative;
-	/* Not inherited here, and it matters in the sliding rows: with content-box
-	   a flex-basis sets the content width and the card's own padding and
-	   border are added on top, so cards came out 23px wider than asked and
-	   4.3 across rendered as 4. */
+	/* The sliding rows size cards with flex-basis; border-box keeps the
+	   basis honest even though this card now has no padding or border. */
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
-	padding: var(--wp--preset--spacing--30);
-	background: var(--wp--preset--color--base);
-	border: 1px solid var(--wp--preset--color--line);
-	border-radius: var(--wp--custom--radius--lg);
-	/* Clips the button while it is parked below the body. */
-	overflow: hidden;
-	transition:
-		transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease),
-		box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
 
-@media (hover: hover) {
-	.wc-block-product-template li.wc-block-product:hover {
-		transform: translateY(-3px);
-		box-shadow: 0 10px 28px rgba(23, 22, 20, .10);
-	}
-}
-
-/* The photo panel. The image link anchors the badge on PHP-rendered cards.
- * No background of its own: the photo sits on the card itself, so a cut-out
- * product shot floats rather than sitting in a visible tray. A tint here plus
- * the multiply below turned every product shot muddy. */
+/* The photo panel: portrait 3:4, full-bleed. No tray, no border, no padding —
+ * the image runs edge to edge. Fashion photography is cropped to cover rather
+ * than floated with multiply, so portrait shots fill the frame without
+ * letterboxing. */
 .wc-block-product-template li.wc-block-product .wc-block-components-product-image {
 	position: relative;
 	margin: 0;
-	padding: var(--wp--preset--spacing--20);
-	border-radius: var(--wp--custom--radius--md);
+	padding: 0;
 	overflow: hidden;
 }
 
 .oo-card__media > a {
 	position: relative;
 	display: block;
-	aspect-ratio: 1 / 1;
+	aspect-ratio: 3 / 4;
 }
 
 .wc-block-components-product-image img {
-	aspect-ratio: 1 / 1;
-	object-fit: contain;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
 	inline-size: 100%;
 	border-radius: 0;
-	/* Collapses the white box around a cut-out shot into the card. Harmless
-	   on a photo that already fills its frame. */
-	mix-blend-mode: multiply;
 }
 
 .wc-block-product-template li.wc-block-product .oo-card__media > a > img {
@@ -340,11 +313,12 @@ html:has(.oo-search[open]) { overflow: hidden; }
 	block-size: 100%;
 }
 
-/* Product status badges share the photo corner without hiding one another. */
+/* Product status badges share the photo corner without hiding one another.
+   The photo is full-bleed, so they anchor to its corners with a small inset. */
 .oo-card__badges {
 	position: absolute;
-	inset-block-start: var(--wp--preset--spacing--20);
-	inset-inline: var(--wp--preset--spacing--20);
+	inset-block-start: .6rem;
+	inset-inline: .6rem;
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
@@ -372,25 +346,15 @@ html:has(.oo-search[open]) { overflow: hidden; }
 	background: var(--wp--preset--color--muted);
 }
 
-/* The body holds everything under the photo and moves as one piece on hover.
-   It is the flex column now, so .oo-card__foot's margin-block-start:auto still
-   has a flex parent to push against. */
+/* The body holds everything under the photo: title, optional category and
+   rating, and the price row. It is a flex column, so .oo-card__foot's
+   margin-block-start:auto still pins the price to the bottom and prices line
+   up across a row of cards whose titles wrap differently. */
 .oo-card__body {
-	position: relative;
-	z-index: 1;
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
-	/* Breathing room over the title, and it doubles as the panel's own top
-	   edge once this box rides up over the photo. */
-	padding-block-start: var(--wp--preset--spacing--40);
-	/* Opaque so that when it rides up on hover it masks the lower part of the
-	   photo instead of letting the picture show through the text.
-	   position:relative here is only for that stacking — the button is a
-	   sibling, not a child, precisely so it anchors to the card rather than to
-	   this box, which moves. */
-	background: var(--wp--preset--color--base);
 }
 
 /* Title and rating share a line; the title takes the slack. */
@@ -398,7 +362,6 @@ html:has(.oo-search[open]) { overflow: hidden; }
 	display: flex;
 	align-items: flex-start;
 	gap: var(--wp--preset--spacing--30);
-	margin-block-start: var(--wp--preset--spacing--20);
 }
 .oo-card__title {
 	flex: 1 1 auto;
@@ -433,11 +396,14 @@ html:has(.oo-search[open]) { overflow: hidden; }
 	padding-block-start: var(--wp--preset--spacing--20);
 }
 
+/* Price sits under the title in a quiet muted tone, per the client's design.
+   The markup carries has-sm-font-size; the extra-specificity rule below wins. */
 .oo-card__foot .wc-block-components-product-price {
 	flex: 1 1 auto;
 	min-inline-size: 0;
-	color: var(--wp--preset--color--accent);
-	font-weight: 700;
+	color: var(--wp--preset--color--muted);
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 400;
 }
 .oo-card__foot .wc-block-components-product-price del { color: var(--wp--preset--color--muted); }
 
@@ -461,95 +427,6 @@ html:has(.oo-search[open]) { overflow: hidden; }
 .oo-card__swatch-more {
 	font-size: var(--wp--preset--font-size--xs);
 	color: var(--wp--preset--color--muted);
-}
-
-/* The call to action.
- *
- * Base state is a plain in-flow button, always visible. That is what touch
- * devices get: there is no hover there to reveal anything, and a button that
- * only appears on a hover that can never happen is just a missing button.
- *
- * Only where a real pointer exists does it become the sliding panel below.
- *
- * Both selectors carry the extra classes on purpose. Woo ships
- *   .wp-block-button.wc-block-components-product-button            { align-items: center }
- *   .wp-block-button.wc-block-components-product-button .wp-block-button__link { width: auto }
- * at specificity 0,2,0 and 0,3,0 — a plain .oo-card__cta rule loses to both, so
- * the button kept hugging its text at 137px inside a 255px card.
- */
-li.wc-block-product .oo-card__cta.wc-block-components-product-button {
-	display: flex;
-	align-items: stretch;
-	margin: 0;
-}
-
-li.wc-block-product .oo-card__cta.wc-block-components-product-button .wp-block-button__link {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: 100%;
-	block-size: var(--oo-cta-h);
-	padding-block: 0;
-	border-radius: var(--wp--custom--radius--pill);
-}
-
-@media (max-width: 600px) {
-	li.wc-block-product .oo-card__cta.wc-block-components-product-button .wp-block-button__link {
-		font-size: 0.75rem;
-	}
-}
-
-/* Pointer devices: the button leaves the flow so it reserves no height — with
- * it in flow the card had to keep a button-sized blank band under the photo at
- * rest, which read as a layout bug rather than a waiting button.
- *
- * At rest it is parked below the card's clip. On hover the body slides up by
- * exactly the button's height plus the gap, and the button slides into the
- * space the body just vacated. The body is opaque, so riding up covers the
- * lower part of the photo — the photo itself never moves.
- */
-@media (hover: hover) {
-	li.wc-block-product .oo-card__cta.wc-block-components-product-button {
-		position: absolute;
-		inset-inline: var(--wp--preset--spacing--30);
-		inset-block-end: var(--wp--preset--spacing--30);
-		z-index: 2;
-		/* Its own height plus the bottom padding, because overflow clips at
-		   the padding box and padding hides nothing sitting inside it. */
-		transform: translateY(calc(100% + var(--wp--preset--spacing--30)));
-		transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
-	}
-
-	.oo-card__body {
-		transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
-	}
-
-	li.wc-block-product:hover .oo-card__body,
-	li.wc-block-product:focus-within .oo-card__body {
-		transform: translateY(calc(-1 * (var(--oo-cta-h) + var(--wp--preset--spacing--20))));
-	}
-
-	li.wc-block-product:hover .oo-card__cta.wc-block-components-product-button,
-	li.wc-block-product:focus-within .oo-card__cta.wc-block-components-product-button {
-		transform: none;
-	}
-}
-
-/* Woo appends a "View cart" link to the card after an AJAX add. The cart
-   drawer already opens on that same event, so the link is a second, quieter
-   route to a drawer the shopper is currently looking at — and it rendered as a
-   zero-width box hanging 16px outside the card. */
-.wc-block-product-template li.wc-block-product .added_to_cart {
-	display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.wc-block-product-template li.wc-block-product,
-	.oo-card__body {
-		transition: none;
-	}
-	.wc-block-product-template li.wc-block-product:hover { transform: none; }
-
 }
 
 /* ---------- Accessibility ---------- */
