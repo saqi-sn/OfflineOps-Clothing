@@ -1,10 +1,14 @@
 /* OfflineOps-Clothing — province/city cascade for classic checkout.
  *
- * Progressive enhancement, deliberately tiny and dependency-free (no jQuery):
- * the city field stays a plain text input on the server, and this script
- * swaps it for a dropdown fed by window.ooIranCities once a province is
- * chosen. With JavaScript off — or on the block checkout, whose DOM this
- * does not recognise — the city simply remains a text field.
+ * Progressive enhancement: the city field stays a plain text input on the
+ * server, and this script swaps it for a dropdown fed by window.ooIranCities
+ * once a province is chosen. With JavaScript off — or on the block checkout,
+ * whose DOM this does not recognise — the city simply remains a text field.
+ *
+ * WooCommerce 11 enhances the province select with selectWoo, so the cascade
+ * listens through jQuery when it is on the page (select2 fires province
+ * changes with jQuery's trigger, which native listeners never see) and keeps
+ * the select2 pill in sync after every repopulate.
  *
  * Loaded only on checkout and the My Account address endpoints, only when
  * the theme's province/city setting is on and Persian WooCommerce is not
@@ -40,6 +44,17 @@
 		if (city.required) {
 			select.required = true;
 		}
+		// Woo 11 enhances every visible select.state_select with selectWoo and
+		// reads the empty-selection prompt from data-placeholder (see its
+		// country-select.min.js). Without it select2 renders the empty value as
+		// a blank pill collapsed to its padding — the province field looks
+		// fine only because Woo renders data-placeholder on it server-side.
+		// aria-required carries Woo's required styling over from the input.
+		select.setAttribute('data-placeholder', PICK_CITY);
+		select.setAttribute('data-label', 'شهر');
+		if (city.getAttribute('aria-required')) {
+			select.setAttribute('aria-required', city.getAttribute('aria-required'));
+		}
 		city.parentNode.replaceChild(select, city);
 
 		function populate() {
@@ -70,12 +85,34 @@
 					select.value = '';
 				}
 			}
+
+			resync();
 		}
 
-		state.addEventListener('change', function () {
+		// select2 keeps its own rendered copy of the selection. Repopulating the
+		// options leaves that copy stale — the pill would keep showing the
+		// previous province's city, or nothing — so tell it to re-read the
+		// control. Namespaced, so our own change binding does not re-enter.
+		function resync() {
+			var $ = window.jQuery;
+			if ($ && $.fn.selectWoo && $(select).data('select2')) {
+				$(select).trigger('change.select2');
+			}
+		}
+
+		function onChange() {
 			current = '';
 			populate();
-		});
+		}
+
+		if (window.jQuery && window.jQuery.fn.on) {
+			// select2 pushes province changes through jQuery's trigger, which
+			// never reaches native listeners; a jQuery-bound handler receives
+			// that and real user events alike.
+			window.jQuery(state).on('change', onChange);
+		} else {
+			state.addEventListener('change', onChange);
+		}
 
 		populate();
 	}
