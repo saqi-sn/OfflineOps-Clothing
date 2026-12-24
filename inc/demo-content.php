@@ -96,9 +96,10 @@ function offlineops_seed_screen(): void {
 		</form>
 		<hr>
 		<h2>Checkout mode</h2>
-		<p>Persian WooCommerce hooks <code>woocommerce_checkout_fields</code> and ships
-		   <code>iran_cities.js</code> bound to classic selectors. The block checkout runs on the
-		   Store API and never fires those hooks, so province/city never load. Current mode:
+		<p>The theme adds Iran's provinces and cities natively (Store Settings → General → تسویه‌حساب).
+		   The province select is server-rendered and works in both modes; the city dropdown loads on
+		   classic checkout only — block checkout keeps the native state select and a text city field.
+		   Persian WooCommerce, if active with its own cities feature on, takes precedence. Current mode:
 		   <strong><?php echo esc_html( offlineops_checkout_mode() ); ?></strong>.</p>
 		<form method="post">
 			<?php wp_nonce_field( 'offlineops_seed' ); ?>

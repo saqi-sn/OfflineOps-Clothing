@@ -43,8 +43,10 @@ function offlineops_required_plugins(): array {
 			// The entry file is not named after the directory here.
 			'file'     => 'persian-woocommerce/woocommerce-persian.php',
 			'source'   => 'wordpress.org',
-			'required' => true,
-			'why'      => __( 'تاریخ شمسی، درگاه‌های ایرانی، استان و شهر، و واحد پول تومان.', 'offlineops' ),
+			'required' => false,
+			// The theme ships its own native province/city cascade now; this
+			// plugin is only needed for the Jalali calendar, gateways and Toman.
+			'why'      => __( 'تاریخ شمسی، درگاه‌های ایرانی، و واحد پول تومان. (استان و شهر به‌صورت بومی در خود قالب ارائه می‌شود.)', 'offlineops' ),
 		),
 		'autodescription' => array(
 			'name'     => 'The SEO Framework',
@@ -126,7 +128,7 @@ function offlineops_plugins_notice(): void {
 
 	printf(
 		'<div class="notice notice-warning is-dismissible offlineops-plugins-notice"><p><strong>%s</strong> %s</p><p>%s <a href="%s" class="button button-primary">%s</a> <a href="%s" class="offlineops-plugins-dismiss">%s</a></p></div>',
-		esc_html__( 'قالب هیربد', 'offlineops' ),
+		esc_html__( 'قالب OfflineOps-Clothing', 'offlineops' ),
 		esc_html(
 			sprintf(
 				/* translators: %s: comma-separated plugin names. */
@@ -183,7 +185,7 @@ function offlineops_plugins_screen(): void {
 
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'افزونه‌های قالب هیربد', 'offlineops' ); ?></h1>
+		<h1><?php esc_html_e( 'افزونه‌های قالب OfflineOps-Clothing', 'offlineops' ); ?></h1>
 		<p class="description" style="max-width:52em">
 			<?php esc_html_e( 'این فهرست فقط وضعیت را نشان می‌دهد؛ هیچ افزونه‌ای خودبه‌خود نصب نمی‌شود.', 'offlineops' ); ?>
 		</p>

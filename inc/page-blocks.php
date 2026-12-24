@@ -254,7 +254,7 @@ function offlineops_render_contact_form_section( array $attrs = array() ): strin
 		&& WP_Block_Type_Registry::get_instance()->is_registered( 'offlineops/contact-form' );
 
 	if ( ! $registered ) {
-		return offlineops_block_hint( __( 'افزونه «فرم تماس هیربد» فعال نیست، بنابراین فرم نمایش داده نمی‌شود.', 'offlineops' ) );
+		return offlineops_block_hint( __( 'فرم تماس فعال نیست، بنابراین فرم نمایش داده نمی‌شود.', 'offlineops' ) );
 	}
 
 	$heading = trim( (string) offlineops_option( 'contact_form_heading' ) );
@@ -301,7 +301,7 @@ function offlineops_render_contact_map( array $attrs = array() ): string {
 		'<figure %s><iframe src="%s" title="%s" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></figure>',
 		get_block_wrapper_attributes( array( 'class' => 'oo-map' ) ),
 		esc_url( $url ),
-		esc_attr__( 'نقشه محل فروشگاه هیربد', 'offlineops' )
+		esc_attr__( 'نقشه محل فروشگاه', 'offlineops' )
 	);
 }
 
@@ -316,7 +316,7 @@ function offlineops_render_about_story( array $attrs = array() ): string {
 	$image   = absint( offlineops_option( 'about_image' ) );
 
 	if ( '' === $lead && '' === $story && ! $image ) {
-		return offlineops_block_hint( __( 'متن صفحه درباره هیربد وارد نشده است.', 'offlineops' ) );
+		return offlineops_block_hint( __( 'متن صفحه درباره ما وارد نشده است.', 'offlineops' ) );
 	}
 
 	$out = '<div ' . get_block_wrapper_attributes( array( 'class' => 'oo-story' ) ) . '>';

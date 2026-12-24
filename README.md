@@ -11,6 +11,27 @@ Shoppers tap through to the product page to buy.
 - WordPress 6.7+
 - PHP 8.1+
 - WooCommerce (the theme will prompt to install it)
+- Persian WooCommerce is **optional** — only for the Jalali calendar, Iranian
+  payment gateways and the Toman currency unit. Iran's provinces and cities at
+  checkout are handled by the theme itself (below).
+
+## Province and city at checkout
+
+Out of the box (Store Settings → General → تسویه‌حساب, on by default):
+
+- **Province** rides WooCommerce's native state select — server-rendered with
+  the 31 provinces, zero JavaScript, works in both classic and block checkout.
+- **City** stays a plain text field on the server and is enhanced into a
+  dropdown by two small cached scripts on classic checkout (`iran-cities-data.js`
+  + `checkout-iran-cities.js`, no jQuery). Names only — no postal codes — about
+  14 KB gzipped for all 2,700+ cities, loaded only on checkout pages. With
+  JavaScript off, or on block checkout, the city remains a text input.
+- Province and city are required on checkout; the country is locked to Iran.
+- If Persian WooCommerce is active with its own cities feature enabled, it owns
+  the fields and the theme steps aside instead of stacking duplicate selects.
+
+The city dataset is derived from the Persian WooCommerce plugin's dataset
+(GPL), stripped to city names and sorted alphabetically.
 
 ## Install
 

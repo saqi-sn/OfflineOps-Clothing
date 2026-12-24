@@ -32,6 +32,7 @@ function offlineops_woo_active(): bool {
 
 require_once OFFLINEOPS_DIR . '/inc/theme-updates.php';
 require_once OFFLINEOPS_DIR . '/inc/options-page.php';
+require_once OFFLINEOPS_DIR . '/inc/iran-checkout.php';
 require_once OFFLINEOPS_DIR . '/inc/css-variables.php';
 require_once OFFLINEOPS_DIR . '/inc/site-chrome.php';
 require_once OFFLINEOPS_DIR . '/inc/blocks.php';

@@ -159,6 +159,18 @@ function offlineops_fields(): array {
 				),
 			),
 		),
+		'checkout' => array(
+			'tab'    => 'general',
+			'title'  => __( 'تسویه‌حساب', 'offlineops' ),
+			'desc'   => __( 'فیلدهای آدرس در فرم خرید. استان و شهر با فهرست ۳۱ استان و شهرهای ایران؛ فیلد شهر به‌صورت کشویی در checkout کلاسیک پر می‌شود.', 'offlineops' ),
+			'fields' => array(
+				'checkout_iran_cities' => array(
+					'type'    => 'checkbox',
+					'label'   => __( 'استان و شهر ایران در فرم تسویه‌حساب', 'offlineops' ),
+					'default' => 1,
+				),
+			),
+		),
 		'category_archives' => array(
 			'tab'    => 'general',
 			'title'  => __( 'صفحات دسته‌بندی محصولات', 'offlineops' ),
