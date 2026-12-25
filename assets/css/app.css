@@ -819,19 +819,33 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 }
 
 /* ---------- Archive toolbar ----------
- * The row between the category title and the grid: sort on the inline-start
- * edge, filter trigger beyond a hairline divider, as in the mockup. The
- * divider hangs off the second child so a wrapped or single-item row never
- * grows a stray line.
+ * The row between the category title and the grid: the filter trigger on the
+ * inline-start edge and the sort select on the opposite (inline-end) edge,
+ * with empty space between them, as on the reference storefront. The flex
+ * spread also lives in the pattern's group layout; this is the backstop so
+ * the row keeps its shape however the pattern gets re-serialized. A wrap gap
+ * keeps the two controls off each other on narrow screens.
  */
-.oo-archive-toolbar > * + * {
-	margin-inline-start: var(--wp--preset--spacing--40);
-	padding-inline-start: var(--wp--preset--spacing--40);
-	border-inline-start: 1px solid var(--wp--preset--color--line);
+.oo-archive-toolbar {
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--30);
+}
+
+/* Sorting inside the toolbar is plain text with a chevron — no control box,
+ * no border (the reference storefront shows exactly that). Scoped to the
+ * toolbar so the pill skin above still applies wherever else the sorting
+ * block or a classic orderby form turns up. */
+.oo-archive-toolbar .wc-block-catalog-sorting select,
+.oo-archive-toolbar .wp-block-woocommerce-catalog-sorting select,
+.oo-archive-toolbar .woocommerce-ordering select {
+	border: 0;
+	border-radius: 0;
+	background-color: transparent;
+	padding-block: 0;
 }
 
 /* The trigger is plain text plus Woo's sliders icon, not a button: the
- * mockup shows it at toolbar weight, matching the sort select beside it. */
+ * reference storefront shows it at the same weight as the sort control. */
 .oo-toolbar-filters .wc-block-product-filters__open-overlay {
 	gap: .35rem;
 	font-family: inherit;

@@ -4,8 +4,10 @@
  * Slug: offlineops/archive-toolbar
  * Inserter: no
  *
- * The row between the archive title and the product grid: sorting on the
- * inline-start edge, the filter button on the far side, divided by a hairline.
+ * The row between the archive title and the product grid: the two controls
+ * sit on opposite edges of the page, as on the reference storefront — the
+ * filter trigger on the inline-start edge (right in RTL), the borderless
+ * sort select on the inline-end edge (left in RTL), nothing between them.
  *
  * The filter button is not hand-rolled: WooCommerce 11's product-filters block
  * renders its own open-overlay button plus a slide-over drawer when
@@ -13,20 +15,20 @@
  * Keeping the real block (instead of raw HTML) is what makes the filters work —
  * the button, the drawer and the interactivity wiring all come from Woo.
  *
- * Order matters in RTL: the first flex child lands on the right, so sorting
- * comes first and the filter button ends up on the left, as in the mockup.
+ * Order matters in RTL: the first flex child lands on the right, so the
+ * filter button comes first and sorting lands on the far (left) edge.
  */
 if ( ! function_exists( 'is_woocommerce' ) ) {
 	return;
 }
 ?>
-<!-- wp:group {"className":"oo-archive-toolbar","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"flex-start","verticalAlignment":"center"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
+<!-- wp:group {"className":"oo-archive-toolbar","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
 <div class="wp-block-group oo-archive-toolbar" style="margin-top:var(--wp--preset--spacing--50)">
-	<!-- wp:woocommerce/catalog-sorting /-->
 	<!-- wp:woocommerce/product-filters {"overlayMode":"always","overlayPosition":"right","className":"oo-toolbar-filters"} -->
 	<div class="wp-block-woocommerce-product-filters oo-toolbar-filters">
 		<!-- wp:pattern {"slug":"offlineops/shop-filters"} /-->
 	</div>
 	<!-- /wp:woocommerce/product-filters -->
+	<!-- wp:woocommerce/catalog-sorting /-->
 </div>
 <!-- /wp:group -->
