@@ -751,15 +751,19 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
  * the sidebar the pair is stacked instead, so each input gets the full width.
  * Below the column breakpoint the sidebar is full width and Woo's own
  * side-by-side layout is fine, so this is scoped to the width where it bites.
+ *
+ * The same rules cover the archive filter drawer (.oo-toolbar-filters): the
+ * filters moved out of the sidebar into Woo's overlay, and the drawer is the
+ * content's new home — it must not regress to bare UA inputs.
  */
-.oo-filters .wc-block-product-filter-price-slider__content {
+:is(.oo-filters, .oo-toolbar-filters) .wc-block-product-filter-price-slider__content {
 	/* Belt and braces: an fr track floors at min-content without this, which
 	   is what let the inputs push the grid wider than its container. */
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
-.oo-filters .wc-block-product-filter-price-slider__content .text,
-.oo-filters .wc-block-product-filter-price-slider__content input {
+:is(.oo-filters, .oo-toolbar-filters) .wc-block-product-filter-price-slider__content .text,
+:is(.oo-filters, .oo-toolbar-filters) .wc-block-product-filter-price-slider__content input {
 	min-inline-size: 0;
 	inline-size: 100%;
 	/* Woo leaves these at the UA default content-box, so the padding below
@@ -768,7 +772,7 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 }
 
 @media (min-width: 782px) {
-	.oo-filters .wc-block-product-filter-price-slider__content {
+	:is(.oo-filters, .oo-toolbar-filters) .wc-block-product-filter-price-slider__content {
 		grid-template-areas:
 			"price-slider"
 			"left-input"
@@ -787,7 +791,7 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
  * unstyled input falls back to the UA font (Arial here), so it was the one
  * place on the page showing "4.900.000" next to the catalogue's "۲۴.۲۲۵.۰۰۰".
  */
-.oo-filters .wc-block-product-filter-price-slider__content input[type="text"] {
+:is(.oo-filters, .oo-toolbar-filters) .wc-block-product-filter-price-slider__content input[type="text"] {
 	padding-block: .4rem;
 	padding-inline: .7rem;
 	font-family: inherit;
@@ -799,16 +803,111 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	text-align: center;
 }
 
-/* Separate one filter from the next without a divider on the last. */
-.oo-filters .wp-block-woocommerce-product-filter-price,
-.oo-filters .wp-block-woocommerce-product-filter-attribute,
-.oo-filters .wp-block-woocommerce-product-filter-status {
+/* Separate one filter from the next without a divider on the last. In the
+ * sidebar وضعیت is last and keeps its border off; in the drawer it is followed
+ * by the active-filter chips, so it keeps the divider there. */
+:is(.oo-filters, .oo-toolbar-filters) .wp-block-woocommerce-product-filter-taxonomy,
+:is(.oo-filters, .oo-toolbar-filters) .wp-block-woocommerce-product-filter-price,
+:is(.oo-filters, .oo-toolbar-filters) .wp-block-woocommerce-product-filter-attribute,
+:is(.oo-filters, .oo-toolbar-filters) .wp-block-woocommerce-product-filter-status {
 	padding-block-end: var(--wp--preset--spacing--40);
 	border-block-end: 1px solid var(--wp--preset--color--line);
 }
 
 .oo-filters .wp-block-woocommerce-product-filter-status {
 	border-block-end: 0;
+}
+
+/* ---------- Archive toolbar ----------
+ * The row between the category title and the grid: sort on the inline-start
+ * edge, filter trigger beyond a hairline divider, as in the mockup. The
+ * divider hangs off the second child so a wrapped or single-item row never
+ * grows a stray line.
+ */
+.oo-archive-toolbar > * + * {
+	margin-inline-start: var(--wp--preset--spacing--40);
+	padding-inline-start: var(--wp--preset--spacing--40);
+	border-inline-start: 1px solid var(--wp--preset--color--line);
+}
+
+/* The trigger is plain text plus Woo's sliders icon, not a button: the
+ * mockup shows it at toolbar weight, matching the sort select beside it. */
+.oo-toolbar-filters .wc-block-product-filters__open-overlay {
+	gap: .35rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--contrast);
+}
+.oo-toolbar-filters .wc-block-product-filters__open-overlay svg {
+	inline-size: 1.1rem;
+	block-size: 1.1rem;
+}
+
+/* ---------- Filter drawer ----------
+ * Woo's product-filters overlay (overlayMode: always, position right): a
+ * fixed slide-over from the inline-start edge in RTL. Only the skin changes
+ * here — open/close, backdrop and focus stay on Woo's interactivity.
+ */
+.oo-toolbar-filters .wc-block-product-filters__overlay-dialog {
+	width: min(100%, 24rem);
+}
+
+/* Header: back arrow at the start, «حذف فیلترها» beside it (the link is
+ * injected by archive-toolbar.js; the arrow is Woo's close button re-skinned).
+ * Woo lays the header out row-reverse, so DOM order and visual order differ —
+ * verify against the mockup, not the source order. */
+.oo-toolbar-filters .wc-block-product-filters__overlay-header {
+	align-items: center;
+	gap: var(--wp--preset--spacing--30);
+	padding-block-end: var(--wp--preset--spacing--30);
+	border-block-end: 1px solid var(--wp--preset--color--line);
+}
+.oo-toolbar-filters .oo-filters-clear {
+	font-size: var(--wp--preset--font-size--sm);
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: .3em;
+	white-space: nowrap;
+}
+
+/* ---------- Archive grid ----------
+ * Four portrait columns with tight gutters. Woo 11 sizes the tracks with
+ * repeat(auto-fill, minmax(...)) off its own 1.25em gap; these rules pin the
+ * column count and tighten the gap instead, mirroring Woo's specificity plus
+ * one class so the tighter gap wins on source order alone. The steps 4 → 3 →
+ * 2 → 1 replace auto-fill's "whatever fits", which on a phone squeezed four
+ * columns into a row too narrow to read.
+ */
+.oo-archive-grid .wc-block-product-template__responsive {
+	/* Not a spacing token: the site editor can remap those (this install runs
+	   30 at 0.67rem), and the mockup's gutter is a design measurement —
+	   ~12px between portrait cards, on every install. */
+	gap: .75rem;
+}
+.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1024px) {
+	.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@media (max-width: 782px) {
+	.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 480px) {
+	.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* The archive title runs at 3xl, which is a phone's width away from overflow. */
+@media (max-width: 599px) {
+	.wp-block-query-title.has-3-xl-font-size {
+		font-size: var(--wp--preset--font-size--2xl);
+	}
 }
 
 
@@ -846,8 +945,16 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	color: var(--wp--preset--color--muted);
 }
 
+/* Load-more: an underlined text link with a (current / total) page counter,
+ * per the mockup — not a button, and no numbered pagination around it. */
 .oo-category-more { text-align: center; }
 .oo-category-more:has(.oo-category-more__link) { margin-block-start: var(--wp--preset--spacing--60); }
+.oo-category-more__link {
+	font-size: var(--wp--preset--font-size--sm);
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: .3em;
+}
 .oo-category-more__link[aria-disabled="true"] { cursor: wait; opacity: .7; }
 
 /* ---------- Shared slider arrows ---------- */

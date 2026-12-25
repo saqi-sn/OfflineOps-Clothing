@@ -227,10 +227,47 @@ add_filter( 'template_include', static function ( string $template ): string {
 function offlineops_category_page_size( WP_Query $query ): void {
 	if ( $query->is_main_query() && $query->is_tax( 'product_cat' ) ) {
 		$size = offlineops_setting_number( offlineops_option( 'category_page_size' ), 1, 48 );
-		$query->set( 'posts_per_page', '' === $size ? 4 : (int) $size );
+		// 12 fills the archive grid three rows deep at four columns before
+		// «نمایش بیشتر» kicks in — the density the category mockup specifies.
+		$query->set( 'posts_per_page', '' === $size ? 12 : (int) $size );
 	}
 }
 add_action( 'woocommerce_product_query', 'offlineops_category_page_size' );
+
+/**
+ * Default catalogue ordering: newest first.
+ *
+ * The client's archive mockup opens every category on «مرتب‌سازی بر اساس
+ * جدیدترین», so date descending is the default whenever the shopper has not
+ * picked a sort themselves. Woo only consults this filter when the request
+ * carries no orderby, and the catalog-sorting select marks the matching
+ * option as selected off the same value — the two stay in sync for free.
+ */
+add_filter( 'woocommerce_default_catalog_orderby', static fn(): string => 'date' );
+
+/** Persian digits, for counts rendered beside Persian labels. */
+function offlineops_fa_digits( string $number ): string {
+	return str_replace(
+		array( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ),
+		array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ),
+		$number
+	);
+}
+
+/** Archive chrome: the toolbar drawer script, only where a toolbar exists. */
+function offlineops_archive_assets(): void {
+	if ( ! function_exists( 'is_woocommerce' ) || ! ( is_shop() || is_product_taxonomy() ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'offlineops-archive-toolbar',
+		OFFLINEOPS_URI . '/assets/js/archive-toolbar.js',
+		array(),
+		OFFLINEOPS_VERSION,
+		array( 'strategy' => 'defer', 'in_footer' => true )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'offlineops_archive_assets', 30 );
 
 /** Keep Woo's next URL intact so filters, sorting and pretty permalinks still work. */
 function offlineops_catalog_load_more( string $html, array $block, WP_Block $instance ): string {
@@ -244,9 +281,32 @@ function offlineops_catalog_load_more( string $html, array $block, WP_Block $ins
 	if ( $next ) {
 		wp_enqueue_script( 'offlineops-category-more', OFFLINEOPS_URI . '/assets/js/category-more.js', array(), OFFLINEOPS_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
+
+	/*
+	 * The mockup labels the link «نمایش بیشتر (۲ / ۱۰)» — current page over
+	 * total pages, in Persian digits. The counter is server-rendered from the
+	 * archive query and bumped by category-more.js after each fetch, so it
+	 * never disagrees with what is on screen.
+	 */
+	$count = '';
+	global $wp_query;
+	if ( $next && $wp_query instanceof WP_Query ) {
+		$total   = (int) $wp_query->max_num_pages;
+		$current = max( 1, (int) $wp_query->get( 'paged' ) );
+		if ( $total > 1 ) {
+			$count = sprintf(
+				' <span class="oo-category-more__count" data-current="%1$d" data-total="%2$d">(%3$s / %4$s)</span>',
+				$current,
+				$total,
+				offlineops_fa_digits( (string) $current ),
+				offlineops_fa_digits( (string) $total )
+			);
+		}
+	}
+
 	return sprintf(
 		'<div class="oo-category-more">%s<p class="screen-reader-text" role="status" data-loaded="%s" data-finished="%s" data-error="%s"></p></div>',
-		$next ? sprintf( '<a class="oo-category-more__link wp-element-button" href="%s">%s</a>', esc_url( $next ), esc_html__( 'نمایش محصولات بیشتر', 'offlineops' ) ) : '',
+		$next ? sprintf( '<a class="oo-category-more__link" href="%s">%s%s</a>', esc_url( $next ), esc_html__( 'نمایش بیشتر', 'offlineops' ), $count ) : '',
 		esc_attr__( 'محصولات بیشتری نمایش داده شد.', 'offlineops' ),
 		esc_attr__( 'همه محصولات نمایش داده شد.', 'offlineops' ),
 		esc_attr__( 'بارگذاری انجام نشد. دوباره تلاش کنید.', 'offlineops' )

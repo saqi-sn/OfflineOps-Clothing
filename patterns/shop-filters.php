@@ -36,6 +36,21 @@ foreach ( array( 'color', 'size' ) as $oo_slug ) {
 	);
 }
 ?>
+<!-- wp:woocommerce/product-filter-taxonomy {"taxonomy":"product_cat","showCounts":true} -->
+<div class="wp-block-woocommerce-product-filter-taxonomy">
+	<!-- wp:group {"metadata":{"name":"Header"},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
+	<div class="wp-block-group">
+		<!-- wp:heading {"level":3,"fontSize":"sm"} -->
+		<h3 class="wp-block-heading has-sm-font-size">دسته‌بندی</h3>
+		<!-- /wp:heading -->
+	</div>
+	<!-- /wp:group -->
+	<!-- wp:woocommerce/product-filter-checkbox-list {"lock":{"remove":true}} -->
+	<div class="wp-block-woocommerce-product-filter-checkbox-list wc-block-product-filter-checkbox-list"></div>
+	<!-- /wp:woocommerce/product-filter-checkbox-list -->
+</div>
+<!-- /wp:woocommerce/product-filter-taxonomy -->
+
 <!-- wp:woocommerce/product-filter-price -->
 <div class="wp-block-woocommerce-product-filter-price">
 	<!-- wp:group {"metadata":{"name":"Header"},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->

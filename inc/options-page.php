@@ -178,7 +178,7 @@ function offlineops_fields(): array {
 				'category_page_size' => array(
 					'type'    => 'number',
 					'label'   => __( 'تعداد محصولات در هر بار بارگذاری', 'offlineops' ),
-					'default' => '4',
+					'default' => '12',
 					'min'     => 1,
 					'max'     => 48,
 				),

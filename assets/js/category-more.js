@@ -5,6 +5,24 @@
 	var trackSelector = '.wc-block-product-template';
 	var linkSelector = '.oo-category-more__link';
 
+	// The «(۲ / ۱۰)» counter beside the link: Persian digits, kept in step
+	// with the pages actually appended.
+	var faDigits = '۰۱۲۳۴۵۶۷۸۹';
+	function toFa( value ) {
+		return String( value ).replace( /\d/g, function ( digit ) {
+			return faDigits[ Number( digit ) ];
+		} );
+	}
+	function bumpCount( link ) {
+		var count = link.querySelector( '.oo-category-more__count' );
+		if ( ! count ) {
+			return;
+		}
+		var current = ( parseInt( count.dataset.current, 10 ) || 1 ) + 1;
+		count.dataset.current = String( current );
+		count.textContent = ' (' + toFa( current ) + ' / ' + toFa( count.dataset.total ) + ')';
+	}
+
 	document.addEventListener( 'click', async function ( event ) {
 		var link = event.target.closest( linkSelector );
 		if ( ! link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
@@ -61,6 +79,7 @@
 			}
 			if ( href ) {
 				link.href = href.href;
+				bumpCount( link );
 			} else {
 				link.remove();
 			}
