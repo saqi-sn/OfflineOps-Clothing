@@ -1,0 +1,73 @@
+/* ---------- Anar × WooCommerce account merge ----------
+ * WooCommerce endpoint markup dropped inside Anar's panel views. Anar's CSS
+ * owns the chrome; this only makes Woo's tables, forms and notices sit well
+ * inside the panel card.
+ */
+
+.oo-anar-merge__notices--live {
+	margin: 0;
+	padding: 1rem 1.5rem 0;
+}
+
+.oo-anar-merge__notices--live .woocommerce {
+	margin: 0;
+}
+
+/* Endpoint views: let Woo's markup breathe inside the card. */
+.anar-panel__view .woocommerce-MyAccount-orders,
+.anar-panel__view .woocommerce-MyAccount-downloads,
+.anar-panel__view .woocommerce-MyAccount-content {
+	width: 100%;
+}
+
+.anar-panel__view table.shop_table {
+	font-size: inherit;
+	border-radius: inherit;
+}
+
+.anar-panel__view table.shop_table th,
+.anar-panel__view table.shop_table td {
+	padding: .65rem .75rem;
+}
+
+/* Forms (addresses, account details): full width, Woo's own field styles
+   still apply — only the container widths are corrected here. */
+.anar-panel__view form {
+	max-width: 100%;
+}
+
+.anar-panel__view .woocommerce-form-row,
+.anar-panel__view .form-row {
+	margin: 0 0 1rem;
+}
+
+/* Headings inside merged views pick up Anar's type scale. */
+.anar-panel__view h2,
+.anar-panel__view .woocommerce-MyAccount-orders > header .woocommerce-MyAccount-orders-header,
+.anar-panel__view header.woocommerce-MyAccount-orders {
+	font-size: 1.05rem;
+	margin: 0 0 1rem;
+}
+
+/* Notices inside merged content (per-endpoint messages). */
+.anar-panel__view .woocommerce-message,
+.anar-panel__view .woocommerce-error,
+.anar-panel__view .woocommerce-info {
+	margin: 0 0 1rem;
+	padding: .75rem 1rem;
+	border-radius: 12px;
+	list-style: none;
+}
+
+/* Pagination and endpoint links keep Anar's accent. */
+.anar-panel__view .woocommerce-pagination a.page-numbers.current {
+	background: var(--anar-accent, #d81b3f);
+}
+
+/* Woo highlights order statuses with a yellow <mark>; inside the panel the
+   status reads better as plain emphasized text. */
+.anar-panel__view mark {
+	background: transparent;
+	color: inherit;
+	font-weight: 600;
+}

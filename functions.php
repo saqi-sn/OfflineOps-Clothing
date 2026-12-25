@@ -51,6 +51,7 @@ if ( offlineops_woo_active() ) {
 	require_once OFFLINEOPS_DIR . '/inc/shop-behaviour.php';
 	require_once OFFLINEOPS_DIR . '/inc/single-product.php';
 	require_once OFFLINEOPS_DIR . '/inc/anar-gate.php';
+	require_once OFFLINEOPS_DIR . '/inc/anar-account.php';
 }
 
 // Admin-only tooling. Loaded there and nowhere else, so none of it is parsed

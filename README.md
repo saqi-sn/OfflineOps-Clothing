@@ -25,7 +25,10 @@ drawer with all categories one scroll away.
   back-in-stock alert on product pages, and the header account link opening
   the sign-in popup. If Anar's «require sign-in before checkout» is on, the
   theme renders that gate as a branded page at the checkout URL instead of
-  Anar's bare admin-environment endpoint. It is listed under
+  Anar's bare admin-environment endpoint. An `[anar_account]` panel page also
+  absorbs the WooCommerce account sections — orders, addresses, downloads and
+  account details appear as tabs of the Anar dashboard, so the page needs
+  only that one shortcode. It is listed under
   **Appearance → Theme plugins**.
 
 ## Province and city at checkout
