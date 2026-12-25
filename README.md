@@ -18,6 +18,12 @@ drawer with all categories one scroll away.
 - Persian WooCommerce is **optional** — only for the Jalali calendar, Iranian
   payment gateways and the Toman currency unit. Iran's provinces and cities at
   checkout are handled by the theme itself (below).
+- **Anar SMS Toolkit is optional** — passwordless SMS-OTP login/registration,
+  WooCommerce SMS order notifications, abandoned-cart recovery and loyalty
+  campaigns. When active, the theme picks it up automatically: the My Account
+  and checkout sign-in forms, the cart/checkout recovery forms, the
+  back-in-stock alert on product pages, and the header account link opening
+  the sign-in popup. It is listed under **Appearance → Theme plugins**.
 
 ## Province and city at checkout
 

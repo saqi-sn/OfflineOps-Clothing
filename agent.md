@@ -6,6 +6,8 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Current status
 
+- **Anar SMS Toolkit mapped + added to the plugin registry (v1.5.4):** the client added `anar-toolkit` v2.4.1 (wordpress.org slug `anar-toolkit`, entry file `anar-login.php`, GPL-2.0+) to the project root. It is now listed (پیشنهادی) in `inc/required-plugins.php`. Full ability map below under «Anar toolkit». **Not yet installed on the Local site** — copy `anar-toolkit.2.4.1/anar-toolkit/` into Local's `wp-content/plugins/` and activate before verifying any integration.
+
 - **v1.5.3 smaller mobile slide title + lighter CTA:** follow-up to the compact-CTA pass, all inside the ≤600px block: the slide title drops from xl (~31px) to lg (~20px measured), the CTA loses its 550 weight (plain 400 text as the client asked) and its padding tightens again to .4rem/.9rem — measured 128×39px afterwards. Desktop slider metrics untouched.
 
 - **v1.5.2 compact slide CTA on mobile:** the client's phone screenshot called the slide button big, and the measurements agreed — the hero CTA kept near-desktop metrics on a 383px screen (155×49px, 16px text: a black slab taking 40% of the width). The ≤600px block now gives it xs type, .5rem/.1.1rem padding and a tighter top margin: 137×42px, still a comfortable tap target. The slider arrows were measured in the same pass and left alone — they are the same 32px boxes as the product-row arrows, i.e. standard.
@@ -33,6 +35,31 @@ Read this file at the start of a session. Before wrapping up a material change, 
 - Theme `0.16.0` introduced on-demand GitHub release updates, made the lightweight header drawer the default, and skipped WooCommerce’s three classic stylesheets on the homepage while retaining AJAX add-to-cart and Woo block styles. Remove any explicit `OFFLINEOPS_LIGHT_CART = false` override to use the new default. Local storefront: `http://localhost:10003/`, WooCommerce `11.4.1`.
 - **`v0.16.4` packages the homepage and footer controls and product page layout fixes.** Use matching versions in `style.css` and the `vMAJOR.MINOR.PATCH` tag. Only the Themes check button queries GitHub; WordPress reuses the last successful result and OfflineOps auto-install is disabled.
 - Store Settings cascade fix (local only): production on Dec 10 still served `offlineops-wp-theme-main`, now with the lightweight cart. Its HTML contained saved black/red colors and a 0px radius, but WordPress Global Styles printed the default tokens later. `inc/css-variables.php` now gives Store Settings higher specificity. Local browser verified the saved tokens on Home (with Global Styles still last) and Product; PHP lint and `git diff --check` passed. Deploy the fix and purge HTML caches; no need to re-save settings. Keep ASE's frontend block-style suppression off; it previously removed Global Styles altogether.
+
+## Anar toolkit (SMS/OTP plugin) ability map
+
+Plugin: **Anar – OTP Login, Registration & WooCommerce SMS** v2.4.1, source at `../anar-toolkit.2.4.1/anar-toolkit/` (project root, outside the theme). Admin menu «Anar SMS Toolkit» with tabs: features, messages, test, sms, general, security, setup, accounts, display, sending. Options: `anar_login_settings`, `anar_toolkit_features` (snapshot), `anar_toolkit_commerce`, `anar_toolkit_marketing`, `anar_toolkit_sms_balance`. Feature flags: login, reset, two_factor, login_log, recovery, orders, balance + marketing keys lifecycle, prediction, smart, bulk, stock, survey, next_discount, birthday, invoice, games, referral, traffic. 186 bundled SMS gateways + Telegram/WhatsApp/Bale messenger OTP; social login (Google/Facebook/GitHub/Microsoft), passkeys, authenticator 2FA.
+
+**Shortcodes (all gated by their feature flag — disabled flags render empty string):**
+`[anar_login]` (atts: redirect, password_form) · `[anar_account]` (account dashboard panel; falls back to the login form when signed out) · `[anar_login_button]` (atts: label, account_label, class) · `[anar_account_security]` (security-page link) · `[anar_reset_password]` · `[anar_recover_cart]` · `[anar_cart_reminders]` · `[anar_referrals]` · `[anar_games]` · `[anar_game type="wheel|scratch|boxes|cards|slots|treasure|daily|quiz|memory|milestone"]` · `[anar_customer_preferences]` (birthday month/day).
+
+**Blocks:** `anar/login`, `anar/login-button`, `anar/reset-password` (server-rendered through the same shortcode callbacks). **Popup triggers:** any link to `#anar-login`, elements with class `anar-login-trigger`, or `[anar_login_button]`.
+
+**Already automatic with this theme (no code needed):**
+- My Account sign-in: the plugin overrides `myaccount/form-login.php` with its OTP form (password form kept in a `<details>`).
+- Checkout sign-in: overrides `checkout/form-login.php` (native details toggle); optional "require sign-in before checkout" works on classic + block checkout.
+- Header account icon: with `replace_theme_login` (default on) + popup enabled, the popup script intercepts clicks on the My Account path for signed-out visitors — the theme's account anchor opens the Anar popup with zero theme code.
+- Cart recovery + reminder forms: auto-injected on the **classic** cart/checkout (`woocommerce_after_cart_table`, `woocommerce_before_cart`, `woocommerce_cart_is_empty`, `woocommerce_before_checkout_form`) — the theme's classic cart/checkout gets them for free; they render in Anar's own styles.
+- Back-in-stock alert form: auto-hooked at `woocommerce_single_product_summary` priority 35 — shows on the theme's classic product page.
+- Birthday preferences: appended to `woocommerce_edit_account_form`; account-security link appended to profile + Woo account forms.
+- Invoice print/PDF: action added to My Account order rows. Order SMS (customer + admin), campaigns, coupons, reports: all backend.
+
+**Candidate theme integrations (not built yet, in rough priority order):**
+1. Harmony CSS for Anar surfaces on theme pages — the recovery/stock/forms render with `.anar-*` classes in the plugin's rose brand; scope border-radius/typography/buttons to theme tokens (cart, checkout, single product).
+2. Header login affordance gated on Anar being active: `anar-login-trigger` class on the account anchor, or `[anar_login_button]` in `.oo-header__actions`, or a «ورود / ثبت‌نام» menu link to `#anar-login` — mirror the `home_stories_on` pattern (Store Settings hint, graceful degradation, never leak markup).
+3. Seeder page with `[anar_account]` (dashboard) and point Anar's `panel_page_id` at it; optional `[anar_referrals]`, `[anar_games]`, `[anar_reset_password]`, `[anar_customer_preferences]` pages.
+4. Optional dynamic block (à la `offlineops/home-stories`) for a homepage game section (`[anar_game type="wheel"]`), gated by a toggle + `shortcode_exists`.
+5. Only if the client ever moves cart/checkout to blocks: place `[anar_recover_cart]` / `[anar_cart_reminders]` beside the block shortcodes (the classic hooks above do not fire for block carts).
 
 ## Storefront behavior and entry points
 

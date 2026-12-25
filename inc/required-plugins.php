@@ -55,6 +55,17 @@ function offlineops_required_plugins(): array {
 			'required' => false,
 			'why'      => __( 'عنوان و توضیحات متا. اختیاری، اما بدون آن سایت در نتایج جستجو ضعیف ظاهر می‌شود.', 'offlineops' ),
 		),
+		'anar-toolkit' => array(
+			'name'     => 'Anar SMS Toolkit',
+			// wordpress.org slug is anar-toolkit but the entry file is anar-login.php.
+			'file'     => 'anar-toolkit/anar-login.php',
+			'source'   => 'wordpress.org',
+			'required' => false,
+			// The theme works without it; Anar adds its own integrations (My
+			// Account/checkout login forms, cart recovery, stock alerts) the
+			// moment it is active. See agent.md for the full ability map.
+			'why'      => __( 'ورود و ثبت‌نام با کد پیامکی، پیامک سفارش به مشتری، بازیابی سبد خرید رهاشده، باشگاه مشتریان و کمپین‌های پیامکی.', 'offlineops' ),
+		),
 	);
 }
 
