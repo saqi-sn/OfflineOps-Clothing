@@ -66,6 +66,12 @@
  * its children join the flat header row exactly where they always were;
  * the mobile block below turns it into the header's right-hand edge. */
 .oo-header__tools { display: contents; }
+/* The two search icons are twins opening the same dialog: the tools-zone
+ * one belongs to the mobile layout, the actions-group one to desktop, and
+ * each hides on the other's layout. (A lone icon in the tools zone would
+ * float mid-row on desktop — display:contents makes it a free flex item
+ * and space-between spreads it away from the actions group.) */
+.oo-header__tools > .oo-search__toggle { display: none; }
 .oo-header__actions { display: flex; align-items: center; gap: .25rem; }
 :is(.oo-header__actions, .oo-header__tools) > a {
 	display: inline-grid;
@@ -185,6 +191,8 @@ html:has(.oo-search[open]) { overflow: hidden; }
 		gap: .25rem;
 		justify-self: start;
 	}
+	.oo-header__tools > .oo-search__toggle { display: inline-grid; }
+	.oo-header__actions > .oo-search__toggle { display: none; }
 	.oo-header__actions {
 		grid-column: 3;
 		grid-row: 1;
