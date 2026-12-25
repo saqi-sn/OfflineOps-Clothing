@@ -831,8 +831,12 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	gap: var(--wp--preset--spacing--30);
 }
 
-/* Sorting inside the toolbar is plain text with a chevron — no control box,
- * no border (the reference storefront shows exactly that). Scoped to the
+/* Sorting inside the toolbar copies the reference trigger: a bold label with
+ * a small filled-triangle arrow and a 2px rule that slides in on hover (the
+ * reference draws that rule as an ::after line; Chrome paints no
+ * text-decoration on a collapsed <select>, so ours is a gradient background
+ * layer sized 0 → 2px tall, with the triangle as the layer above it). The
+ * rule stops short of the arrow zone, as on the reference. Scoped to the
  * toolbar so the pill skin above still applies wherever else the sorting
  * block or a classic orderby form turns up. */
 .oo-archive-toolbar .wc-block-catalog-sorting select,
@@ -841,16 +845,45 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	border: 0;
 	border-radius: 0;
 	background-color: transparent;
-	padding-block: 0;
+	padding-block: 0 .3rem;
+	padding-inline: 0 1.6rem;
+	font-weight: 600;
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0h8L4 5z' fill='%236b6962'/%3E%3C/svg%3E"),
+		linear-gradient(currentColor, currentColor);
+	background-repeat: no-repeat;
+	background-size: .5rem, calc(100% - 1.6rem) 0;
+	background-position: left .6rem center, right bottom;
+	transition: background-size .35s ease-out;
+}
+.oo-archive-toolbar .wc-block-catalog-sorting select:hover,
+.oo-archive-toolbar .wp-block-woocommerce-catalog-sorting select:hover,
+.oo-archive-toolbar .woocommerce-ordering select:hover {
+	background-size: .5rem, calc(100% - 1.6rem) 2px;
+}
+/* Mirror both layers for LTR installs; the site itself is RTL-only. */
+[dir="ltr"] .oo-archive-toolbar .wc-block-catalog-sorting select,
+[dir="ltr"] .oo-archive-toolbar .wp-block-woocommerce-catalog-sorting select,
+[dir="ltr"] .oo-archive-toolbar .woocommerce-ordering select {
+	background-position: right .6rem center, left bottom;
 }
 
 /* The trigger is plain text plus Woo's sliders icon, not a button: the
- * reference storefront shows it at the same weight as the sort control. */
+ * reference storefront shows it at the same weight as the sort control, and
+ * underlines both toolbar controls on hover. The border is always present
+ * (transparent at rest) so the row never grows by 2px mid-interaction. */
 .oo-toolbar-filters .wc-block-product-filters__open-overlay {
 	gap: .35rem;
 	font-family: inherit;
 	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
 	color: var(--wp--preset--color--contrast);
+	border: 0;
+	border-block-end: 2px solid transparent;
+	transition: border-color .35s ease-out;
+}
+.oo-toolbar-filters .wc-block-product-filters__open-overlay:hover {
+	border-block-end-color: currentColor;
 }
 .oo-toolbar-filters .wc-block-product-filters__open-overlay svg {
 	inline-size: 1.1rem;
