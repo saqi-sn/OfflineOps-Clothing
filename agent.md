@@ -6,6 +6,8 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Current status
 
+- **v1.5.3 smaller mobile slide title + lighter CTA:** follow-up to the compact-CTA pass, all inside the ≤600px block: the slide title drops from xl (~31px) to lg (~20px measured), the CTA loses its 550 weight (plain 400 text as the client asked) and its padding tightens again to .4rem/.9rem — measured 128×39px afterwards. Desktop slider metrics untouched.
+
 - **v1.5.2 compact slide CTA on mobile:** the client's phone screenshot called the slide button big, and the measurements agreed — the hero CTA kept near-desktop metrics on a 383px screen (155×49px, 16px text: a black slab taking 40% of the width). The ≤600px block now gives it xs type, .5rem/.1.1rem padding and a tighter top margin: 137×42px, still a comfortable tap target. The slider arrows were measured in the same pass and left alone — they are the same 32px boxes as the product-row arrows, i.e. standard.
 
 - **v1.5.1 desktop search regroups with the icon cluster:** the v1.5.0 tools zone left the desktop search icon as a free flex item (`display: contents` + `space-between` spread it into the middle of the row — the client's screenshot caught it). Per the client's own suggestion there are now two search twins opening the same dialog: `.oo-search__toggle--desk` lives in the actions group (desktop only) and `.oo-search__toggle--mob` in the tools zone with the hamburger (mobile only), each `display: none` on the other's layout. Desktop re-measured: search inside the actions group at its original spot; mobile re-measured: tools twin at the right edge, actions twin hidden.

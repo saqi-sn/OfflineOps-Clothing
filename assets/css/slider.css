@@ -114,12 +114,13 @@
 		object-fit: contain;
 	}
 	.oo-slider__body { padding-block: var(--wp--preset--spacing--30); }
-	.oo-slider__title { font-size: var(--wp--preset--font-size--xl); }
+	.oo-slider__title { font-size: var(--wp--preset--font-size--lg); }
 	.oo-slider__text { max-inline-size: 28rem; margin-block-start: var(--wp--preset--spacing--20); font-size: var(--wp--preset--font-size--sm); }
 	/* The slide CTA reads as a slab on a phone at desktop metrics — a 155px
 	 * wide, 49px tall black box on a 383px screen. Compact metrics keep it
-	 * a thumb-sized button without losing its tap area. */
-	.oo-slider__cta { margin-block-start: var(--wp--preset--spacing--20); padding: .5rem 1.1rem; font-size: var(--wp--preset--font-size--xs); }
+	 * a thumb-sized button without losing its tap area, and the client asked
+	 * for plain (non-bold) button text with less padding on top of that. */
+	.oo-slider__cta { margin-block-start: var(--wp--preset--spacing--20); padding: .4rem .9rem; font-size: var(--wp--preset--font-size--xs); font-weight: 400; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.oo-slider__track { scroll-behavior: auto; }
