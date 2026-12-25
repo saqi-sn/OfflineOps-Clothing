@@ -23,7 +23,10 @@ drawer with all categories one scroll away.
   campaigns. When active, the theme picks it up automatically: the My Account
   and checkout sign-in forms, the cart/checkout recovery forms, the
   back-in-stock alert on product pages, and the header account link opening
-  the sign-in popup. It is listed under **Appearance → Theme plugins**.
+  the sign-in popup. If Anar's «require sign-in before checkout» is on, the
+  theme renders that gate as a branded page at the checkout URL instead of
+  Anar's bare admin-environment endpoint. It is listed under
+  **Appearance → Theme plugins**.
 
 ## Province and city at checkout
 

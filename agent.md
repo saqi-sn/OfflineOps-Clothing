@@ -54,6 +54,11 @@ Plugin: **Anar – OTP Login, Registration & WooCommerce SMS** v2.4.1, source at
 - Birthday preferences: appended to `woocommerce_edit_account_form`; account-security link appended to profile + Woo account forms.
 - Invoice print/PDF: action added to My Account order rows. Order SMS (customer + admin), campaigns, coupons, reports: all backend.
 
+**Built — the checkout sign-in gate (v1.5.5, `inc/anar-gate.php`):** Anar's `wc_require_login` redirect sent guests to `admin-post.php?action=anar_checkout_login`, which printed a standalone document from the admin environment (admin CSS stack + admin bar — which PHP-warns there because admin-post never sets a current screen — over storefront CSS): the "fucked up CSS" the client reported. The theme now takes the render over:
+- `template_redirect` 15 (after Woo's empty-cart redirect at 10, before Anar's own at 20): guests on `/checkout/` with items get a clean full-theme page — `wp_head()`/`wp_footer()`, brand mark, `[anar_login redirect="…checkout…"]`, «بازگشت به فروشگاه» link, `noindex`. Styles: `assets/css/anar-gate.css` (stage layout only).
+- The endpoint itself is bounced back to `/checkout/` at priority 5 (beats Anar's handler), covering the block-checkout 401 flow and stale links. Anar's `RETURN_KEY` session flag is set so native flows still land back at checkout.
+- Guards: file only loads under Woo; render requires Anar classes + `login` feature flag + `wc_require_login`. Logged-in users, `/cart/`, endpoints, admin and AJAX all skip. Verified in browser on Local: gate page renders at `/checkout/`, admin-post bounces there, no admin CSS/bar/warnings.
+
 **Candidate theme integrations (not built yet, in rough priority order):**
 1. Harmony CSS for Anar surfaces on theme pages — the recovery/stock/forms render with `.anar-*` classes in the plugin's rose brand; scope border-radius/typography/buttons to theme tokens (cart, checkout, single product).
 2. Header login affordance gated on Anar being active: `anar-login-trigger` class on the account anchor, or `[anar_login_button]` in `.oo-header__actions`, or a «ورود / ثبت‌نام» menu link to `#anar-login` — mirror the `home_stories_on` pattern (Store Settings hint, graceful degradation, never leak markup).

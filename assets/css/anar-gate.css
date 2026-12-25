@@ -1,0 +1,46 @@
+/* ---------- Anar checkout gate page ----------
+ * The standalone sign-in page the theme renders when Anar's "require
+ * sign-in before checkout" is on. A centred stage for the Anar form with
+ * the shop's brand mark above and a way back underneath. Type and colour
+ * come from the printed global styles; only the stage layout lives here.
+ */
+.oo-anar-gate__main {
+	min-block-size: 100dvh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5rem;
+	padding: 2.5rem 1rem;
+	box-sizing: border-box;
+}
+
+.oo-anar-gate__brand {
+	display: inline-block;
+	color: inherit;
+	font-weight: 700;
+	font-size: 1.4rem;
+	text-decoration: none;
+}
+
+.oo-anar-gate__brand img {
+	display: block;
+	inline-size: auto;
+	max-block-size: 56px;
+}
+
+.oo-anar-gate__back {
+	margin: 0;
+	font-size: .9rem;
+}
+
+.oo-anar-gate__back a {
+	color: inherit;
+	opacity: .75;
+	text-underline-offset: .25em;
+}
+
+.oo-anar-gate__back a:hover,
+.oo-anar-gate__back a:focus-visible {
+	opacity: 1;
+}
