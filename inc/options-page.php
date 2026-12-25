@@ -87,6 +87,19 @@ function offlineops_fields(): array {
 				'home_sale_on' => array( 'type' => 'checkbox', 'label' => __( 'Show the homepage sale row', 'offlineops' ), 'default' => 1 ),
 			) + offlineops_home_row_fields(),
 		),
+		'home_stories' => array(
+			'tab'    => 'home',
+			'title'  => __( 'استوری‌های صفحه اصلی', 'offlineops' ),
+			'desc'   => __( 'The [stories] shortcode rendered below the home slider. The shortcode comes from the OfflineOps Stories plugin.', 'offlineops' ),
+			'fields' => array(
+				'home_stories_on' => array(
+					'type'    => 'checkbox',
+					'label'   => __( 'Show stories below the home slider', 'offlineops' ),
+					'default' => 0,
+					'desc'    => __( 'این گزینه را فقط وقتی فعال کنید که افزونه OfflineOps Stories فعال باشد؛ در غیر این صورت صفحه اصلی بدون تغییر می‌ماند.', 'offlineops' ),
+				),
+			),
+		),
 		'home_about' => array(
 			'tab'    => 'home',
 			'title'  => __( 'درباره ما در صفحه اصلی', 'offlineops' ),
@@ -702,8 +715,9 @@ function offlineops_sanitize( $input ): array {
 		switch ( $def['type'] ) {
 			case 'checkbox':
 				$clean[ $slug ] = empty( $raw ) ? 0 : 1;
-					// Partial programmatic writes must preserve the default-on rows.
-				if ( in_array( $slug, array( 'category_slider_on', 'home_sale_on' ), true ) && '' === $scope && ! array_key_exists( $slug, $input ) ) {
+					// Partial programmatic writes must preserve the persisted rows
+					// instead of silently clearing every toggle the payload omits.
+				if ( in_array( $slug, array( 'category_slider_on', 'home_sale_on', 'home_stories_on' ), true ) && '' === $scope && ! array_key_exists( $slug, $input ) ) {
 					$clean[ $slug ] = $stored[ $slug ] ?? $def['default'];
 				}
 				break;
@@ -842,6 +856,9 @@ function offlineops_render_field( array $args ): void {
 				checked( 1, (int) $value, false ),
 				esc_html__( 'Enabled', 'offlineops' )
 			);
+			if ( ! empty( $def['desc'] ) ) {
+				echo '<p class="description">' . esc_html( $def['desc'] ) . '</p>';
+			}
 			break;
 
 		case 'category_checklist':

@@ -926,6 +926,7 @@ function offlineops_seed_home_page(): string {
 		}
 		$content = implode( "\n\n", array(
 			'<!-- wp:offlineops/slider {"align":"wide"} /-->',
+			'<!-- wp:offlineops/home-stories /-->',
 			trim( $categories['content'] ),
 			'<!-- wp:offlineops/home-sale {"align":"full"} /-->',
 			'<!-- wp:offlineops/home-product-rows {"align":"full"} /-->',

@@ -86,6 +86,17 @@ function offlineops_register_blocks(): void {
 		},
 	) + $editor );
 
+	register_block_type( 'offlineops/home-stories', array(
+		'api_version'     => 3,
+		'title'           => __( 'استوری‌ها زیر اسلایدر صفحه اصلی', 'offlineops' ),
+		'category'        => 'offlineops-sections',
+		'icon'            => 'camera',
+		'description'     => __( 'The [stories] shortcode from the OfflineOps Stories plugin. Enable it in Store Settings only when that plugin is active.', 'offlineops' ),
+		'supports'        => array( 'html' => false, 'align' => array( 'wide', 'full' ) ),
+		'attributes'      => array( 'align' => array( 'type' => 'string', 'default' => 'wide' ) ),
+		'render_callback' => 'offlineops_render_home_stories',
+	) + $editor );
+
 	register_block_type( 'offlineops/home-about', array(
 		'api_version'     => 3,
 		'title'           => __( 'درباره ما در صفحه اصلی', 'offlineops' ),
@@ -185,6 +196,31 @@ add_filter( 'render_block_core/post-content', static function ( string $html, ar
 	}
 	return $html;
 }, 10, 3 );
+
+/**
+ * The [stories] shortcode below the home slider.
+ *
+ * Gated by a Store Settings toggle because the shortcode belongs to the
+ * OfflineOps Stories plugin: with the toggle off, or the plugin missing, the
+ * block renders nothing at all. Echoing an unregistered shortcode would print
+ * the literal "[stories]" as text, so the shortcode is checked first; the
+ * admin-only hint in the editor says what is missing.
+ */
+function offlineops_render_home_stories( array $attrs = array() ): string {
+	if ( ! offlineops_option( 'home_stories_on' ) ) {
+		return '';
+	}
+	if ( ! shortcode_exists( 'stories' ) ) {
+		return wp_is_serving_rest_request()
+			? offlineops_block_hint( __( 'افزونه OfflineOps Stories فعال نیست؛ کد [stories] از همان افزونه می‌آید.', 'offlineops' ) )
+			: '';
+	}
+
+	// Forward the saved attributes (align included) so the wrapper keeps its
+	// alignment; get_block_wrapper_attributes() turns align=wide into alignwide.
+	$wrapper = get_block_wrapper_attributes( array_merge( $attrs, array( 'class' => 'oo-home-stories' ) ) );
+	return '<div ' . $wrapper . '>' . do_shortcode( '[stories]' ) . '</div>';
+}
 
 function offlineops_render_home_product_rows( array $attrs ): string {
 	$rows = offlineops_home_rows();

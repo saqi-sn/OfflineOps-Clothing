@@ -8,6 +8,8 @@
  * sit on opposite edges of the page, as on the reference storefront — the
  * filter trigger on the inline-start edge (right in RTL), the borderless
  * sort select on the inline-end edge (left in RTL), nothing between them.
+ * Aligned wide like the archive title: the template's constrained <main>
+ * would otherwise hold both in the 720px reading column.
  *
  * The filter button is not hand-rolled: WooCommerce 11's product-filters block
  * renders its own open-overlay button plus a slide-over drawer when
@@ -22,8 +24,8 @@ if ( ! function_exists( 'is_woocommerce' ) ) {
 	return;
 }
 ?>
-<!-- wp:group {"className":"oo-archive-toolbar","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
-<div class="wp-block-group oo-archive-toolbar" style="margin-top:var(--wp--preset--spacing--50)">
+<!-- wp:group {"className":"oo-archive-toolbar","align":"wide","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
+<div class="wp-block-group oo-archive-toolbar alignwide" style="margin-top:var(--wp--preset--spacing--50)">
 	<!-- wp:woocommerce/product-filters {"overlayMode":"always","overlayPosition":"right","className":"oo-toolbar-filters"} -->
 	<div class="wp-block-woocommerce-product-filters oo-toolbar-filters">
 		<!-- wp:pattern {"slug":"offlineops/shop-filters"} /-->
