@@ -6,6 +6,10 @@ redesign: every product card across the theme is a full-bleed portrait photo (3:
 title and price beneath it — no wishlist, no add-to-cart button on cards, no hover panels.
 Shoppers tap through to the product page to buy.
 
+The header adapts per layout: desktop keeps the classic logo/nav/icon row, while mobile centres
+the logo with search + menu on one edge and account + cart on the other, the menu opening as a
+drawer with all categories one scroll away.
+
 ## Requirements
 
 - WordPress 6.7+
@@ -49,15 +53,27 @@ design; updates are manual.
 
 ## First steps after activation
 
-1. **Tools → OfflineOps demo data** can create the Home/About/Contact pages and seed demo
-   products so you can see the cards with real catalogues before importing client content.
+1. **Tools → OfflineOps demo data** can create the Home/About/Contact pages and seed a
+   24-product clothing demo catalogue (women, men, shoes, bags, accessories) so you can see
+   the cards with real catalogues before importing client content. Its images are generated
+   gradient placeholders — replace the files in `seed-assets/` with real photos (filenames are
+   the contract) and re-run the seeder.
 2. **Appearance → Store Settings** drives the storefront: brand colours and radius, header and
-   footer menus, contact details, homepage hero and product rows, category slider, eNAMAD.
-3. **Store Settings → General → Product Card** has opt-ins for category links, ratings and
+   footer menus, contact details, homepage hero and product rows, category slider, Stories
+   toggle, eNAMAD.
+3. **Store Settings → Home → Stories** controls the homepage Stories block. Enable it only
+   when the OfflineOps Stories plugin is active; without the toggle, or without the plugin,
+   the block renders nothing — never literal `[stories]` text. On an existing static homepage
+   the block must be inserted once under the slider via the Site Editor.
+4. **Store Settings → General → Product Card** has opt-ins for category links, ratings and
    variation colour swatches on cards (all off by default; the client design shows only the
    photo, title and price).
-4. Compose pages in the Site Editor / Gutenberg from the bundled patterns; the homepage
+5. Compose pages in the Site Editor / Gutenberg from the bundled patterns; the homepage
    product rows are configured under **Store Settings → Home**.
+6. Category archives are redesigned for browsing with no extra configuration: breadcrumb,
+   large category title, a sort/filter toolbar (filters open in a right-side drawer with
+   category counts and «حذف فیلترها»), a 4-column 3:4 portrait grid, and a
+   «نمایش بیشتر (۱ / ۲)» load-more link. Sorting defaults to newest.
 
 ## Layout
 
