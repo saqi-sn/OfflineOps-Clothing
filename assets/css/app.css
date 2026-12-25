@@ -868,6 +868,38 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	background-position: right .6rem center, left bottom;
 }
 
+/* Sort feedback bar: the same thin top-of-page loader the filter drawer gets
+ * from the interactivity router, drawn by archive-toolbar.js because the
+ * router leaves its own bar parked in the finished state on sort navigations.
+ * Grows from the inline-start edge while the fetch is in flight, then runs
+ * to the end and fades — .is-done is added by the script when the grid
+ * swaps. */
+.oo-sort-loader {
+	position: fixed;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	z-index: 999999;
+	inline-size: 0;
+	block-size: 3px;
+	pointer-events: none;
+	background: var(--wp--preset--color--primary);
+	animation: oo-sort-loader-crawl 1.6s cubic-bezier(.2, .6, .3, 1) forwards;
+}
+.oo-sort-loader.is-done {
+	animation: none;
+	inline-size: 100%;
+	opacity: 0;
+	transition: inline-size .18s ease-out, opacity .3s ease .15s;
+}
+@keyframes oo-sort-loader-crawl {
+	from { inline-size: 4%; }
+	to { inline-size: 85%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.oo-sort-loader { animation-duration: .01s; }
+	.oo-sort-loader.is-done { transition-duration: .01s, .01s; }
+}
+
 /* The trigger is plain text plus Woo's sliders icon, not a button: the
  * reference storefront shows it at the same weight as the sort control, and
  * underlines both toolbar controls on hover. The border is always present

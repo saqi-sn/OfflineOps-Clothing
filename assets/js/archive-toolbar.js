@@ -83,7 +83,58 @@
 		}
 	}
 
+	/*
+	 * Sort feedback. Woo's interactivity router paints its thin loading bar
+	 * during filter navigations, but on sort changes the bar stays parked in
+	 * its finished state while the grid silently re-orders once the fetch
+	 * lands — on a real connection the control looks dead for seconds. Draw
+	 * the same bar ourselves while a sort navigation is in flight and retire
+	 * it when the router swaps the products in (it keeps the grid element
+	 * and replaces its children, so the first mutation is the done signal).
+	 */
+	function initSortLoader() {
+		var grid = document.querySelector( '.oo-archive-grid' );
+		var select = document.querySelector( '.oo-archive-toolbar select' );
+		if ( ! grid || ! select ) {
+			return;
+		}
+		var bar = null;
+		var timer = 0;
+
+		function retire() {
+			clearTimeout( timer );
+			if ( ! bar ) {
+				return;
+			}
+			var el = bar;
+			bar = null;
+			el.classList.add( 'is-done' );
+			setTimeout( function () {
+				el.remove();
+			}, 600 );
+		}
+
+		select.addEventListener( 'change', function () {
+			if ( bar ) {
+				return;
+			}
+			bar = document.createElement( 'div' );
+			bar.className = 'oo-sort-loader';
+			bar.setAttribute( 'aria-hidden', 'true' );
+			document.body.appendChild( bar );
+			// The router keeps the page alive even when the fetch fails; the
+			// bar must never outlive the navigation it belongs to.
+			timer = setTimeout( retire, 10000 );
+		} );
+
+		// The router keeps the grid element and swaps the product list inside
+		// it (a nested <ul>, not a direct child), so watch the whole subtree;
+		// retire() no-ops unless a sort navigation is actually in flight.
+		new MutationObserver( retire ).observe( grid, { childList: true, subtree: true } );
+	}
+
 	function init() {
+		initSortLoader();
 		var wrapper = document.querySelector( '.oo-toolbar-filters' );
 		if ( ! wrapper ) {
 			return;

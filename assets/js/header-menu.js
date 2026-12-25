@@ -23,7 +23,10 @@
 			disclosure.className = 'oo-header__disclosure';
 			disclosure.setAttribute( 'aria-label', nav.dataset.submenuLabel + ' ' + link.textContent.trim() );
 			disclosure.setAttribute( 'aria-controls', id );
-			disclosure.setAttribute( 'aria-expanded', 'false' );
+			// Submenus start open on the mobile drawer per the client's request:
+			// the full catalogue is one scroll away, and the chevron still
+			// collapses a branch for shoppers who want a shorter list.
+			disclosure.setAttribute( 'aria-expanded', 'true' );
 			link.after( disclosure );
 			function alignSubmenu() {
 				if ( mobile.matches ) {
