@@ -5,10 +5,17 @@
 
 	document.querySelectorAll( '.oo-header__toggle' ).forEach( function ( toggle ) {
 		var dialog = document.getElementById( toggle.getAttribute( 'aria-controls' ) );
-		var nav = toggle.nextElementSibling;
+		// The toggle lives in the header's tools zone now, not beside the nav,
+		// so the nav is found through the toggle's data-nav hook (the flat
+		// nextElementSibling lookup only worked while they were adjacent).
+		var nav = ( toggle.dataset.nav && document.getElementById( toggle.dataset.nav ) ) || toggle.nextElementSibling;
 		if ( ! dialog || ! dialog.showModal || ! nav ) {
 			return;
 		}
+		// A comment marks the nav's home position: opening the drawer moves the
+		// nav into the dialog, closing puts it back exactly where it belonged.
+		var navSlot = document.createComment( '' );
+		nav.before( navSlot );
 
 		nav.querySelectorAll( '.menu-item-has-children' ).forEach( function ( item, index ) {
 			var link = item.querySelector( ':scope > a' );
@@ -58,7 +65,7 @@
 
 		function closeMenu() {
 			dialog.close();
-			toggle.after( nav );
+			navSlot.before( nav );
 			toggle.setAttribute( 'aria-expanded', 'false' );
 		}
 

@@ -113,7 +113,7 @@ function offlineops_chrome_menu( string $location ): void {
 		'echo'           => false,
 	) ) : '';
 
-	printf( '<nav class="oo-%s__nav" aria-label="%s"%s>', esc_attr( $location ), esc_attr( $label ), 'header' === $location ? ' data-submenu-label="' . esc_attr__( 'زیرمنو:', 'offlineops' ) . '"' : '' );
+	printf( '<nav id="oo-%s-nav" class="oo-%s__nav" aria-label="%s"%s>', esc_attr( $location ), esc_attr( $location ), esc_attr( $label ), 'header' === $location ? ' data-submenu-label="' . esc_attr__( 'زیرمنو:', 'offlineops' ) . '"' : '' );
 	if ( $menu ) {
 		echo $menu; // phpcs:ignore WordPress.Security.EscapeOutput -- wp_nav_menu() markup.
 	} else {
@@ -187,20 +187,30 @@ function offlineops_render_header(): string {
 					echo esc_html( $name );
 				}
 			?></a>
-			<button type="button" class="oo-header__toggle" aria-controls="<?php echo esc_attr( $menu_id ); ?>" aria-expanded="false" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'منوی اصلی', 'offlineops' ); ?>">
-				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-			</button>
 			<?php offlineops_chrome_menu( 'header' ); ?>
 			<dialog class="oo-header__dialog" id="<?php echo esc_attr( $menu_id ); ?>" aria-label="<?php esc_attr_e( 'منوی اصلی', 'offlineops' ); ?>">
 				<button type="button" class="oo-header__close" aria-label="<?php esc_attr_e( 'بستن منو', 'offlineops' ); ?>" autofocus>
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
 				</button>
 			</dialog>
+			<?php /*
+			  The search icon and the menu toggle share one zone so the mobile
+			  header can put them together on one edge while the logo sits
+			  centred between the two icon groups. On desktop the wrapper is
+			  display:contents, which reproduces the flat child order exactly.
+			*/ ?>
+			<div class="oo-header__tools">
+				<?php if ( offlineops_woo_active() ) : ?>
+										<a class="oo-search__toggle" href="<?php echo esc_url( add_query_arg( array( 's' => '', 'post_type' => 'product' ), home_url( '/' ) ) ); ?>" aria-label="<?php esc_attr_e( 'جستجو', 'offlineops' ); ?>" data-dialog="<?php echo esc_attr( $search_id ); ?>">
+											<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+										</a>
+				<?php endif; ?>
+							<button type="button" class="oo-header__toggle" data-nav="oo-header-nav" aria-controls="<?php echo esc_attr( $menu_id ); ?>" aria-expanded="false" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'منوی اصلی', 'offlineops' ); ?>">
+								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+							</button>
+			</div>
 			<?php if ( offlineops_woo_active() ) : ?>
 				<div class="oo-header__actions">
-					<a class="oo-search__toggle" href="<?php echo esc_url( add_query_arg( array( 's' => '', 'post_type' => 'product' ), home_url( '/' ) ) ); ?>" aria-label="<?php esc_attr_e( 'جستجو', 'offlineops' ); ?>" data-dialog="<?php echo esc_attr( $search_id ); ?>">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
-					</a>
 					<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>" aria-label="<?php esc_attr_e( 'حساب کاربری', 'offlineops' ); ?>">
 						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
 					</a>

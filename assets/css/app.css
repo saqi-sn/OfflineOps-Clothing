@@ -60,17 +60,21 @@
 	padding-block: var(--wp--preset--spacing--40);
 }
 
-.oo-logo, .oo-header__nav a, .oo-header__actions > a, .oo-footer a { color: inherit; }
+.oo-logo, .oo-header__nav a, .oo-header__actions > a, .oo-header__tools > a, .oo-footer a { color: inherit; }
 .oo-logo { font-weight: 700; text-decoration: none; }
+/* The tools zone (search + menu toggle) is display:contents on desktop so
+ * its children join the flat header row exactly where they always were;
+ * the mobile block below turns it into the header's right-hand edge. */
+.oo-header__tools { display: contents; }
 .oo-header__actions { display: flex; align-items: center; gap: .25rem; }
-.oo-header__actions > a {
+:is(.oo-header__actions, .oo-header__tools) > a {
 	display: inline-grid;
 	place-items: center;
 	min-inline-size: 44px;
 	min-block-size: 44px;
 	border-radius: var(--wp--custom--radius--md);
 }
-.oo-header__actions > a:hover { background: var(--wp--preset--color--surface); }
+:is(.oo-header__actions, .oo-header__tools) > a:hover { background: var(--wp--preset--color--surface); }
 .oo-header__toggle { display: none; }
 .oo-header__dialog:not([open]) { display: none; }
 .oo-chrome-menu { list-style: none; padding: 0; margin: 0; }
@@ -161,12 +165,36 @@ html:has(.oo-search[open]) { overflow: hidden; }
 
 @media (max-width: 760px), (pointer: coarse) {
 	.oo-header__inner { column-gap: .5rem; }
+	/*
+	 * Mobile header: logo dead centre, search + menu toggle on one edge,
+	 * account + cart on the other. A 3-column grid keeps the logo truly
+	 * centred no matter how wide the icon groups are; the logical
+	 * justify-self values mirror themselves in LTR installs.
+	 */
+	.oo-header__inner {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+	}
+	.oo-logo { grid-column: 2; grid-row: 1; justify-self: center; }
+	.oo-header__tools {
+		grid-column: 1;
+		grid-row: 1;
+		display: flex;
+		align-items: center;
+		gap: .25rem;
+		justify-self: start;
+	}
+	.oo-header__actions {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: end;
+	}
 	.oo-header__toggle, .oo-header__close {
 		display: inline-grid;
 		place-items: center;
 		inline-size: 44px;
 		block-size: 44px;
-		margin-inline-start: auto;
 		padding: 0;
 		background: none;
 		border: 0;
