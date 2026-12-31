@@ -84,7 +84,14 @@ function offlineops_render_product_card( WC_Product $product, bool $show_categor
 	<li class="wc-block-product product" data-wp-key="product-item-<?php echo esc_attr( $id ); ?>">
 		<div class="wc-block-components-product-image oo-card__media">
 			<a href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $title ); ?>">
-				<?php echo wp_kses_post( $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '' ) ) ); ?>
+				<?php
+				$allowed = wp_kses_allowed_html( 'post' );
+				$allowed['img']['srcset'] = true;
+				$allowed['img']['sizes']  = true;
+				echo wp_kses( $product->get_image( 'large', array(
+					'alt'   => '',
+					'sizes' => '(max-width: 480px) 100vw, (max-width: 782px) 50vw, (max-width: 1024px) 33vw, (max-width: 1240px) 25vw, 301px',
+				) ), $allowed ); ?>
 			</a>
 			<?php if ( $discount > 0 || $out_of_stock ) : ?>
 				<div class="<?php echo esc_attr( $badge_class ); ?>">

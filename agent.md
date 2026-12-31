@@ -6,6 +6,8 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Current status
 
+- PHP product cards now use WordPress large images with responsive grid sizes, matching the local WooCommerce block’s large source. PHP lint and diff checks passed. Verified responsive markup and JPEG downloads on 36 homepage cards and 16 shop cards at localhost:10003 (v1.5.7).
+
 - **Anar SMS Toolkit mapped + added to the plugin registry (v1.5.4):** the client added `anar-toolkit` v2.4.1 (wordpress.org slug `anar-toolkit`, entry file `anar-login.php`, GPL-2.0+) to the project root. It is now listed (پیشنهادی) in `inc/required-plugins.php`. Full ability map below under «Anar toolkit». **Not yet installed on the Local site** — copy `anar-toolkit.2.4.1/anar-toolkit/` into Local's `wp-content/plugins/` and activate before verifying any integration.
 
 - **v1.5.3 smaller mobile slide title + lighter CTA:** follow-up to the compact-CTA pass, all inside the ≤600px block: the slide title drops from xl (~31px) to lg (~20px measured), the CTA loses its 550 weight (plain 400 text as the client asked) and its padding tightens again to .4rem/.9rem — measured 128×39px afterwards. Desktop slider metrics untouched.
@@ -112,7 +114,7 @@ Plugin: **Anar – OTP Login, Registration & WooCommerce SMS** v2.4.1, source at
 
 ## Next: client deployment and smoke test
 
-1. The fork ships as GitHub releases from `saqi-sn/OfflineOps-Clothing` (tag `v*` must match `Version:` in `style.css`); the latest is **v1.5.3** (`offlineops-clothing-1.5.3.zip`). Deploy by uploading the release ZIP under **Appearance → Themes** on the client's site; the in-theme updater serves future `v*` tags from this repo. The Local copy under `~/Local Sites/asmin/app/public/wp-content/themes/offlineops-clothing/` is synced per change and currently matches v1.5.3.
+1. The fork ships as GitHub releases from `saqi-sn/OfflineOps-Clothing` (tag `v*` must match `Version:` in `style.css`); the latest is **v1.5.7** (`offlineops-clothing-1.5.7.zip`). Deploy by uploading the release ZIP under **Appearance → Themes** on the client's site; the in-theme updater serves future `v*` tags from this repo. The Local copy under `~/Local Sites/asmin/app/public/wp-content/themes/offlineops-clothing/` is synced per change and currently matches v1.5.3.
 2. Seed images in `seed-assets/` are generated gradient placeholders. Replace the files with the client's real photos (filenames are the contract) and re-run the seeder only if the demo catalogue should be recreated; never re-seed just to deploy.
 3. The client's homepage is a static page: insert the `offlineops/home-stories` block under the slider via the Site Editor if they enable the Stories toggle, and set the real hero/About copy under **Store Settings → Home**.
 4. Smoke-test on the client domain: Iran province/city checkout (classic and block), the category archive drawer + sort loader + load-more, the mobile header zones and drawer, and RTL rendering. Record what was deployed and verified here.
