@@ -990,7 +990,7 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
  * repeat(auto-fill, minmax(...)) off its own 1.25em gap; these rules pin the
  * column count and tighten the gap instead, mirroring Woo's specificity plus
  * one class so the tighter gap wins on source order alone. The steps 4 → 3 →
- * 2 → 1 replace auto-fill's "whatever fits", which on a phone squeezed four
+ * 2 replace auto-fill's "whatever fits", which on a phone squeezed four
  * columns into a row too narrow to read.
  */
 .oo-archive-grid .wc-block-product-template__responsive {
@@ -1010,11 +1010,6 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 @media (max-width: 782px) {
 	.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-@media (max-width: 480px) {
-	.oo-archive-grid .wc-block-product-template__responsive.columns-4 {
-		grid-template-columns: minmax(0, 1fr);
 	}
 }
 

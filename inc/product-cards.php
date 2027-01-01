@@ -90,7 +90,7 @@ function offlineops_render_product_card( WC_Product $product, bool $show_categor
 				$allowed['img']['sizes']  = true;
 				echo wp_kses( $product->get_image( 'large', array(
 					'alt'   => '',
-					'sizes' => '(max-width: 480px) 100vw, (max-width: 782px) 50vw, (max-width: 1024px) 33vw, (max-width: 1240px) 25vw, 301px',
+					'sizes' => '(max-width: 782px) 50vw, (max-width: 1024px) 33vw, (max-width: 1240px) 25vw, 301px',
 				) ), $allowed ); ?>
 			</a>
 			<?php if ( $discount > 0 || $out_of_stock ) : ?>

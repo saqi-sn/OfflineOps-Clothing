@@ -6,6 +6,8 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Current status
 
+- v1.5.9 release keeps shop and category grids at two columns through 782px. Chromium verified 320, 390, 480 and 782px with no horizontal overflow, three columns at 900px and four at 1280px.
+
 - v1.5.8 adds a sale filter and homepage sale link. Local shop matched all 15 discounted variable products in the Store API, including after price sorting. A temporary discounted simple product also appeared and was removed. High minimum price returned zero cards.
 
 - PHP product cards now use WordPress large images with responsive grid sizes, matching the local WooCommerce block’s large source. PHP lint and diff checks passed. Verified responsive markup and JPEG downloads on 36 homepage cards and 16 shop cards at localhost:10003 (v1.5.7).
@@ -116,7 +118,7 @@ Plugin: **Anar – OTP Login, Registration & WooCommerce SMS** v2.4.1, source at
 
 ## Next: client deployment and smoke test
 
-1. The fork ships as GitHub releases from `saqi-sn/OfflineOps-Clothing` (tag `v*` must match `Version:` in `style.css`); the latest is **v1.5.8** (`offlineops-clothing-1.5.8.zip`). Deploy by uploading the release ZIP under **Appearance → Themes** on the client's site; the in-theme updater serves future `v*` tags from this repo. The Local copy under `~/Local Sites/asmin/app/public/wp-content/themes/offlineops-clothing/` is synced per change and currently matches v1.5.3.
+1. The fork ships as GitHub releases from `saqi-sn/OfflineOps-Clothing` (tag `v*` must match `Version:` in `style.css`); the latest is **v1.5.9** (`offlineops-clothing-1.5.9.zip`). Deploy by uploading the release ZIP under **Appearance → Themes** on the client's site; the in-theme updater serves future `v*` tags from this repo. The Local copy under `~/Local Sites/asmin/app/public/wp-content/themes/offlineops-clothing/` is synced per change and currently matches v1.5.3.
 2. Seed images in `seed-assets/` are generated gradient placeholders. Replace the files with the client's real photos (filenames are the contract) and re-run the seeder only if the demo catalogue should be recreated; never re-seed just to deploy.
 3. The client's homepage is a static page: insert the `offlineops/home-stories` block under the slider via the Site Editor if they enable the Stories toggle, and set the real hero/About copy under **Store Settings → Home**.
 4. Smoke-test on the client domain: Iran province/city checkout (classic and block), the category archive drawer + sort loader + load-more, the mobile header zones and drawer, and RTL rendering. Record what was deployed and verified here.
