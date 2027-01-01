@@ -35,7 +35,15 @@ foreach ( array( 'color', 'size' ) as $oo_slug ) {
 		'chips' => 'color' === $oo_slug,
 	);
 }
+$oo_sale_active = offlineops_sale_filter_active();
+$oo_sale_url = remove_query_arg( array( 'paged', 'product-page', 'on_sale' ), get_pagenum_link( 1, false ) );
+if ( ! $oo_sale_active ) {
+	$oo_sale_url = add_query_arg( 'on_sale', '1', $oo_sale_url );
+}
 ?>
+<!-- wp:html -->
+<a class="oo-sale-filter" href="<?php echo esc_url( $oo_sale_url ); ?>"><?php echo $oo_sale_active ? '✓ فقط محصولات تخفیف‌دار (حذف)' : 'فقط محصولات تخفیف‌دار'; ?></a>
+<!-- /wp:html -->
 <!-- wp:woocommerce/product-filter-taxonomy {"taxonomy":"product_cat","showCounts":true} -->
 <div class="wp-block-woocommerce-product-filter-taxonomy">
 	<!-- wp:group {"metadata":{"name":"Header"},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->

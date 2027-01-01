@@ -374,3 +374,23 @@ function offlineops_address_field_order( array $fields ): array {
 add_filter( 'woocommerce_billing_fields', 'offlineops_address_field_order', 9999 );
 add_filter( 'woocommerce_shipping_fields', 'offlineops_address_field_order', 9999 );
 add_filter( 'woocommerce_default_address_fields', 'offlineops_address_field_order', 9999 );
+
+/** WooCommerce includes parent IDs for products with discounted variations. */
+function offlineops_sale_filter_active(): bool {
+	return isset( $_GET['on_sale'] ) && '1' === $_GET['on_sale'];
+}
+
+function offlineops_filter_sale_products( WP_Query $query ): void {
+	if ( ! offlineops_sale_filter_active() ) {
+		return;
+	}
+
+	$ids = wc_get_product_ids_on_sale();
+	$included = $query->get( 'post__in' );
+	if ( $included ) {
+		$ids = array_intersect( $ids, $included );
+	}
+	// An empty post__in would return the entire catalogue.
+	$query->set( 'post__in', $ids ? array_values( $ids ) : array( 0 ) );
+}
+add_action( 'woocommerce_product_query', 'offlineops_filter_sale_products', 20 );

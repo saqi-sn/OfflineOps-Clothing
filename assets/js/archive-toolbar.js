@@ -26,7 +26,7 @@
 
 	// Query params Woo's filters write to the URL. Anything matching is a
 	// filter selection; everything else (orderby, paged, …) is kept.
-	var FILTER_PARAM = /^(?:wcp-\d+-)?(?:filter_|min_price$|max_price$|rating_filter$|query_type_)/;
+	var FILTER_PARAM = /^(?:wcp-\d+-)?(?:on_sale$|filter_|min_price$|max_price$|rating_filter$|query_type_)/;
 
 	function cleanArchiveUrl() {
 		var url = new URL( window.location.href );
